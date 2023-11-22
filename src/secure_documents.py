@@ -32,6 +32,8 @@ def protect(file_path, key_path, out_file):
             with open(out_file, 'w') as file_writer:
                 json.dump(json_object, file_writer, indent=4)
 
+            print(f"The document {file_path} is protected!")
+
         except Exception as e:
             print(e)
             return
@@ -71,6 +73,8 @@ def unprotect(file_path, key_path):
             # Write JSON object without security to file
             with open(file_path, 'w') as file_writer:
                 file_writer(json.dump(json_object, indent=4))
+            
+            print(f"The document {file_path} is not protected!")
         
         except Exception as e:
             print(e)
