@@ -15,7 +15,7 @@ def readJSONFromFile(file_path):
         print(f"Error decoding JSON in file {file_path}: {e}")
         return
 
-def protect(file_path, key_path, out_file):
+def protect(file_path, key_path):
         try:
             json_object = readJSONFromFile(file_path)
 
@@ -28,8 +28,8 @@ def protect(file_path, key_path, out_file):
             hmac = generate_hmac(json.dumps(json_object), key_path)
             json_object["hmac"] = hmac
 
-            # Write JSON object with security to output_file
-            with open(out_file, 'w') as file_writer:
+            # Write JSON object with security to the document
+            with open(file_path, 'w') as file_writer:
                 json.dump(json_object, file_writer, indent=4)
 
             print(f"The document {file_path} is protected!")
@@ -70,9 +70,9 @@ def unprotect(file_path, key_path):
 
             # TODO json["mealvoucher"] decryption with receiver private key
 
-            # Write JSON object without security to file
+            # Write JSON object without security to the document
             with open(file_path, 'w') as file_writer:
-                file_writer(json.dump(json_object, indent=4))
+                json.dump(json_object, file_writer, indent=4)
             
             print(f"The document {file_path} is not protected!")
         

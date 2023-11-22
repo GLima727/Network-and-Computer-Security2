@@ -6,21 +6,24 @@ def handle_protect():
     
     file_path = input("Insert the file path to protect:") 
     key_path = input("Insert the key file path:")
-    out_file = input("Insert the destination file path:")
-
-    protect(file_path,key_path,out_file)
-
+    protect(file_path,key_path)
 
 def handle_check():
     # Logic for check command
     print("Executing check() command...")
-    # Add your code for the check command here
 
+    file_path = input("Insert the file path to check:") 
+    key_path = input("Insert the key file path:")
+    check(file_path,key_path)
 
 def handle_unprotect():
     # Logic for unprotect command
     print("Executing unprotect() command...")
     # Add your code for the unprotect command here
+
+    file_path = input("Insert the file path to unprotect:") 
+    key_path = input("Insert the key file path:")
+    unprotect(file_path,key_path)
 
 
 def main():
