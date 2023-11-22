@@ -1,10 +1,8 @@
 import json
 import hmac
 import hashlib
+
 from datetime import datetime
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import padding
-from cryptography.hazmat.backends import default_backend
 from algos import generate_hmac
 
 def protect(file_path, key_path, out_file):
@@ -13,6 +11,7 @@ def protect(file_path, key_path, out_file):
         try:
             with open(file_path, 'r') as file:
                 json_object = json.load(file)
+
         except FileNotFoundError:
             print(f"File not found: {file_path}")
             return 
@@ -20,9 +19,7 @@ def protect(file_path, key_path, out_file):
             print(f"Error decoding JSON in file {file_path}: {e}")
             return
         
-        # TODO refactor with json["mealvoucher"] encryption, only the user can acess
-        # lado do restaurante encrypta este parâmetro caso exista, com chave publica do user
-        # user recebe data e desencrypta com a sua chave privada -> garantindo confidencialidade
+        # TODO json["mealvoucher"] encryption with receiver public key
 
         # Add timestamp to the doc -> freshness
         json_object["timestamp"] = datetime.now().isoformat()
@@ -35,35 +32,9 @@ def protect(file_path, key_path, out_file):
             print(e)
             return
 
-        # Write JSON object to output_file
+        # Write JSON object with security to output_file
         with open(out_file, 'w') as file_writer:
            json.dump(json_object, file_writer, indent=4)
-
-def unprotect(file_path, key_path):
-        
-        file_data = {}
-
-        try:
-            with open(file_path, 'r') as file:
-                file_data = json.load(file)
-                
-        except FileNotFoundError:
-            print(f"File not found: {file_path}")
-            return None
-        except json.JSONDecodeError as e:
-            print(f"Error decoding JSON in file {file_path}: {e}")
-            return None
-
-        try:
-            file_data["hmac"] = ""
-
-        except Exception as e:
-            print(e)
-            return
-
-        # Write JSON object to file
-        with open(file_path, 'w') as file_writer:
-            file_writer(json.dump(file_data, indent=4))
 
 def check(message, received_signature, secret_key):
   
@@ -75,3 +46,24 @@ def check(message, received_signature, secret_key):
         print("HMAC signature is authentic.")
     else: 
         print("HMAC signature is not authentic.")
+
+def unprotect(file_path, key_path):
+        json_object = {}
+
+        try:
+            with open(file_path, 'r') as file:
+                json_object = json.load(file)
+            
+        except FileNotFoundError:
+            print(f"File not found: {file_path}")
+            return None
+        except json.JSONDecodeError as e:
+            print(f"Error decoding JSON in file {file_path}: {e}")
+            return None
+
+        # TODO json["mealvoucher"] decryption with receiver private key
+
+
+        # Write JSON object without security to file
+        with open(file_path, 'w') as file_writer:
+            file_writer(json.dump(json_object, indent=4))
