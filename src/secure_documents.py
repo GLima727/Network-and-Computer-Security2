@@ -1,8 +1,7 @@
 import json
-import time
 import hmac
 import hashlib
-
+from datetime import datetime
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.backends import default_backend
@@ -10,11 +9,11 @@ from algos import generate_hmac
 
 def protect(file_path, key_path, out_file):
 
-        file_data = {}
+        json_object = {}
 
         try:
             with open(file_path, 'r') as file:
-                file_data = json.load(file)
+                json_object = json.load(file)
                 
         except FileNotFoundError:
             print(f"File not found: {file_path}")
@@ -23,42 +22,21 @@ def protect(file_path, key_path, out_file):
             print(f"Error decoding JSON in file {file_path}: {e}")
             return
         
-        # TODO -> add timestamp to document
+        # Add timestamp to the doc
+        json_object["timestamp"] = datetime.now().isoformat()
 
         try:
-            hmac = generate_hmac(json.dumps(file_data), key_path)
-            file_data["hmac"] = hmac
+            hmac = generate_hmac(json.dumps(json_object), key_path)
+            json_object["hmac"] = hmac
         except Exception as e:
             print(e)
             return
 
-        print(file_data)
+        print(json_object) 
 
-        json_data = json.dumps(file_data).encode('utf-8')
-
-        # Load the public key from a file (you can also load it from a string, database, etc.)
-        with open('src/keys/public_key.pem', 'rb') as key_file:
-            public_key = serialization.load_pem_public_key(
-                key_file.read(),
-                backend=default_backend()
-            )
-
-        # Encrypt the JSON data using the public key
-        encrypted_data = public_key.encrypt(
-            json_data,
-            padding.OAEP(
-                mgf=padding.MGF1(algorithm=padding.Algorithm.SHA256),
-                algorithm=padding.OAEPAlgorithm.SHA256,
-                label=None
-            )
-        ) 
-
-        with open('src/intro/outputs/encrypted_data.bin', 'wb') as file:
-            file.write(encrypted_data)
-        
         # Write JSON object to output_file
         with open(out_file, 'w') as file_writer:
-            file_writer(json.dump(file_data, ident=4))
+           json.dump(json_object, file_writer, indent=4)
 
 def unprotect(file_path, key_path):
         
@@ -84,7 +62,7 @@ def unprotect(file_path, key_path):
 
         # Write JSON object to file
         with open(file_path, 'w') as file_writer:
-            file_writer(json.dump(file_data, ident=4))
+            file_writer(json.dump(file_data, indent=4))
 
 def check(message, received_signature, secret_key):
   
