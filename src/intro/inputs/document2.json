@@ -1,0 +1,35 @@
+{
+  "restaurantInfo": {
+    "owner": "Carlos Gonzalez",
+    "restaurant": "El Pueblo",
+    "address": "Calle Principal, 15, Madrid",
+    "genre": ["Spanish", "Tapas"],
+    "menu": [
+      {
+        "itemName": "Paella Valenciana",
+        "category": "Rice Dish",
+        "description": "Traditional Valencian rice dish with seafood and saffron.",
+        "price": 26.50,
+        "currency": "EUR"
+      },
+      {
+        "itemName": "Patatas Bravas",
+        "category": "Appetizer",
+        "description": "Crispy potatoes served with a spicy tomato sauce.",
+        "price": 8.99,
+        "currency": "EUR"
+      },
+      {
+        "itemName": "Gazpacho",
+        "category": "Soup",
+        "description": "Chilled tomato-based soup with vegetables.",
+        "price": 6.50,
+        "currency": "EUR"
+      }
+    ],
+    "mealVoucher": {
+      "code": "ELPUEBLO777",
+      "description": "Redeem this code for a free dessert with your meal."
+    }
+  }
+}
