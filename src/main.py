@@ -19,7 +19,6 @@ def handle_check():
 def handle_unprotect():
     # Logic for unprotect command
     print("Executing unprotect() command...")
-    # Add your code for the unprotect command here
 
     file_path = input("Insert the file path to unprotect:") 
     key_path = input("Insert the key file path:")
