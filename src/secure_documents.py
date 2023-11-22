@@ -8,13 +8,11 @@ from cryptography.hazmat.backends import default_backend
 from algos import generate_hmac
 
 def protect(file_path, key_path, out_file):
-
         json_object = {}
 
         try:
             with open(file_path, 'r') as file:
                 json_object = json.load(file)
-                
         except FileNotFoundError:
             print(f"File not found: {file_path}")
             return 
@@ -22,17 +20,20 @@ def protect(file_path, key_path, out_file):
             print(f"Error decoding JSON in file {file_path}: {e}")
             return
         
-        # Add timestamp to the doc
+        # TODO refactor with json["mealvoucher"] encryption, only the user can acess
+        # lado do restaurante encrypta este parâmetro caso exista, com chave publica do user
+        # user recebe data e desencrypta com a sua chave privada -> garantindo confidencialidade
+
+        # Add timestamp to the doc -> freshness
         json_object["timestamp"] = datetime.now().isoformat()
 
         try:
+            # Generate and add hmac to the doc -> authenticity
             hmac = generate_hmac(json.dumps(json_object), key_path)
             json_object["hmac"] = hmac
         except Exception as e:
             print(e)
             return
-
-        print(json_object) 
 
         # Write JSON object to output_file
         with open(out_file, 'w') as file_writer:
