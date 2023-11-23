@@ -86,6 +86,11 @@ def unprotect(file_path, key_path, output_file_path):
                 decrypted_mealvoucher = decrypt_with_private_key(mealVoucher, key_path)
                 json_object["restaurantInfo"]["mealVoucher"] = decrypted_mealvoucher
 
+            #Remove timestamp and hmac
+            if "hmac" and "timestamp" in json_object:
+                json_object.pop("hmac")
+                json_object.pop("timestamp")
+            
             # Write JSON object without security to the document
             writeJSONToFile(output_file_path, json_object)
             
