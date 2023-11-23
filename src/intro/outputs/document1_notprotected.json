@@ -1,0 +1,40 @@
+{
+    "restaurantInfo": {
+        "owner": "John Smith",
+        "restaurant": "Smith's Bistro",
+        "address": "123 Main Street, Anytown",
+        "genre": [
+            "American",
+            "Steakhouse"
+        ],
+        "menu": [
+            {
+                "itemName": "Ribeye Steak",
+                "category": "Meat",
+                "description": "Juicy ribeye steak seasoned and grilled to perfection.",
+                "price": 29.99,
+                "currency": "USD"
+            },
+            {
+                "itemName": "Grilled Salmon",
+                "category": "Fish",
+                "description": "Fresh Atlantic salmon served with lemon butter sauce.",
+                "price": 25.99,
+                "currency": "USD"
+            },
+            {
+                "itemName": "Vegetable Stir-Fry",
+                "category": "Vegetarian",
+                "description": "Assorted vegetables stir-fried in a savory sauce.",
+                "price": 18.99,
+                "currency": "USD"
+            }
+        ],
+        "mealVoucher": {
+            "code": "SMITHSVCH",
+            "description": "Use this code for a 15% discount on the meal. Excludes alcoholic beverages."
+        }
+    },
+    "timestamp": "2023-11-23T02:15:45.732063",
+    "hmac": "a2tiv87jbXWKqYjzMDcmRgCkZjZj6uIxH1lSflJbzKA="
+}

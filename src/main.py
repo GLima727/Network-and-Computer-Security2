@@ -1,49 +1,47 @@
 from secure_documents import *
+from algos import generate_RSA, generate_symmetric_key
+import sys
 
-def handle_protect():
+def handle_help():
+    # Logic for help command
+    help()
+
+def handle_protect(input_file, key, public_key, output_file):
     # Logic for protect command
     print("Executing protect() command...")
-    
-    file_path = input("Insert the file path to protect:") 
-    key_path = input("Insert the key file path:")
-    protect(file_path,key_path)
+    protect(input_file, key, public_key, output_file)
 
-def handle_check():
+def handle_check(input_file, key):
     # Logic for check command
     print("Executing check() command...")
+    check(input_file, key)
 
-    file_path = input("Insert the file path to check:") 
-    key_path = input("Insert the key file path:")
-    check(file_path,key_path)
-
-def handle_unprotect():
+def handle_unprotect(input_file, key, output_file):
     # Logic for unprotect command
     print("Executing unprotect() command...")
-
-    file_path = input("Insert the file path to unprotect:") 
-    key_path = input("Insert the key file path:")
-    unprotect(file_path,key_path)
-
+    unprotect(input_file, key, output_file)
 
 def main():
-    running = True
+    if len(sys.argv) < 2 or sys.argv[1] != "ChefLock":
+        print("Usage: python main.py ChefLock command [arguments ...]")
+        sys.exit(1)
 
-    while running:
-        user_input = input("Enter a command (protect/check/unprotect/exit): ").lower().strip()
+    command = sys.argv[2]
 
-        if user_input == "protect":
-            handle_protect()
-        elif user_input == "check":
-            handle_check()
-        elif user_input == "unprotect":
-            handle_unprotect()
-        elif user_input == "exit":
-            running = False
-        else:
-            print("Invalid command. Please enter protect/check/unprotect/exit.")
-
-    print("Exiting the program.")
-
+    if command == "help":
+        handle_help()
+    elif command == "protect" and len(sys.argv) == 7:
+        handle_protect(sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6])
+    elif command == "check" and len(sys.argv) == 5:
+        handle_check(sys.argv[3], sys.argv[4])
+    elif command == "unprotect" and len(sys.argv) == 6:
+        handle_unprotect(sys.argv[3], sys.argv[4], sys.argv[5])
+    elif command == "key_gen" and len(sys.argv) == 3:
+        generate_symmetric_key()
+    elif command == "rsa_key_gen" and len(sys.argv) ==3:
+        generate_RSA()
+    else:
+        print(f"Invalid command or arguments. Use 'python main.py ChefLock help' for help.")
 
 if __name__ == "__main__":
     main()
