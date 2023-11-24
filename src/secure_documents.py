@@ -1,7 +1,7 @@
 import json
 
 from datetime import datetime
-from algos import generate_hmac, encrypt_with_public_key, decrypt_with_private_key
+from algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, verify_signature
 
 def readJSONFromFile(file_path):
     try:
@@ -36,10 +36,11 @@ def protect(file_path, secretkey_path, publickey_path, output_file_path):
 
             # Add timestamp to the doc -> freshness
             json_object["timestamp"] = datetime.now().isoformat()
-        
+
             # Generate and add hmac to the doc -> authenticity
-            hmac = generate_hmac(json.dumps(json_object), secretkey_path)
-            json_object["hmac"] = hmac
+            signature = generate_signature(json.dumps(json_object), secretkey_path)
+
+            json_object["Signature"] = signature
 
             # Write JSON object with security to the document
             writeJSONToFile(output_file_path, json_object)
@@ -56,20 +57,13 @@ def check(file_path, key_path):
         json_object = readJSONFromFile(file_path)
 
         # Store received hmac from document if exists
-        hmac_received = json_object["hmac"]
+        signature_received = json_object["Signature"]
 
         # Remove hmac from object
-        json_object.pop("hmac")
-
-        # Compute document hmac
-        hmac = generate_hmac(json.dumps(json_object), key_path)
+        json_object.pop("Signature")
 
         # Verify authenticity
-        if hmac_received == hmac:
-            print(f"The document {file_path} is authentic!")
-        else:
-            print(f"The document {file_path} is not authentic!")
-            return
+        verify_signature(signature_received, json_object, key_path)
     
     except Exception as e:
             print(e)
@@ -87,8 +81,8 @@ def unprotect(file_path, key_path, output_file_path):
                 json_object["restaurantInfo"]["mealVoucher"] = decrypted_mealvoucher
 
             #Remove timestamp and hmac
-            if "hmac" and "timestamp" in json_object:
-                json_object.pop("hmac")
+            if "Signature" and "timestamp" in json_object:
+                json_object.pop("Signature")
                 json_object.pop("timestamp")
             
             # Write JSON object without security to the document

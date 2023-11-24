@@ -1,5 +1,5 @@
-import hmac
-import hashlib
+from datetime import datetime
+
 import base64
 from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -11,7 +11,9 @@ import json
 
 import secrets
 
-def generate_RSA():
+THRESHOLD = 5
+
+def generate_RSA(who):
     # Generate an RSA key pair
     key = rsa.generate_private_key(
         public_exponent=65537,  # Commonly used value for RSA
@@ -33,36 +35,86 @@ def generate_RSA():
     )
 
     # Save the keys to files (optional)
-    with open('keys/public_key.pem', 'wb') as f:
+    with open('keys/{}/public_key.pem'.format(who), 'wb') as f:
         f.write(public_key)
 
-    with open('keys/private_key.pem', 'wb') as f:
+    with open('keys/{}/private_key.pem'.format(who), 'wb') as f:
         f.write(private_key)
 
-    print("Public and Private keys generated successfully.")
+    print("Public and Private keys generated successfully for {}.".format(who))
 
-def generate_symmetric_key(key_length=32):
-    secret_key = secrets.token_bytes(key_length)
-
-    with open('keys/secret_key.pem', 'wb') as f:
-        f.write(secret_key)
-
-    print("Secret key generated successfully.")
-
-def generate_hmac(file_data, key_path):
+def generate_signature(file_data, private_key_path):
     file_bytes = file_data.encode('utf-8')
 
-    print(f"Reading key from {key_path}...")
-    with open(key_path, 'rb') as key_file:
-        key_bytes = key_file.read()
+    print(f"Reading key from {private_key_path}...")
+    with open(private_key_path, "rb") as key_file:
+        private_key = serialization.load_pem_private_key(
+            key_file.read(),
+            password=None,
+            backend=default_backend()
+        )
 
-    print("Computing HMAC...")
-    hmac_instance = hmac.new(key_bytes, file_bytes, hashlib.sha256)
-    hmac_bytes = hmac_instance.digest()
+    print(f"Signing the message")
+    signature_bytes = private_key.sign(
+        file_bytes,
+        padding.PSS(
+            mgf=padding.MGF1(hashes.SHA256()),
+            salt_length=padding.PSS.MAX_LENGTH
+        ),
+        hashes.SHA256()
+        )
 
-    hmac_value = base64.b64encode(hmac_bytes).decode('utf-8')
-    print(f"Generated HMAC: {hmac_value}")
-    return hmac_value
+    signature = base64.b64encode(signature_bytes).decode('utf-8')
+    print(f"Generated Signature: {signature}")
+    return signature
+
+def verify_signature(signature_base64, json_object, public_key_path):
+
+    print(f"Reading key from {public_key_path}...")
+    with open(public_key_path, "rb") as key_file:
+        public_key = serialization.load_pem_public_key(
+            key_file.read(),
+            backend=default_backend()
+        )
+
+    timestamp = json_object["timestamp"]
+
+    print("Verifying Freshness")
+    message_timestamp = datetime.fromisoformat(timestamp)
+    timestamp_now = datetime.now()
+
+    result = verify_freshness(timestamp_now, message_timestamp)
+
+    if result:
+        print(f"The Freshness verification failed. The message is not authentic")
+        return
+    else:
+        print("Freshness was successfully verified")
+
+    signature = base64.b64decode(signature_base64)
+    message = json.dumps(json_object)
+    
+    try:
+        public_key.verify(
+            signature,
+            message.encode('utf-8'),
+            padding.PSS(
+                mgf=padding.MGF1(hashes.SHA256()),
+                salt_length=padding.PSS.MAX_LENGTH
+            ),
+            hashes.SHA256()
+        )
+        print("Signature is valid. The message is authentic.")
+    except Exception as e:
+        print(f"Signature verification failed. The message is not authentic")
+
+
+def verify_freshness(timestamp_now, message_timestamp):
+    difference = timestamp_now - message_timestamp 
+
+    # freshness verification
+    return difference.total_seconds() > THRESHOLD
+        
 
 def encrypt_with_public_key(data, public_key_path):
 

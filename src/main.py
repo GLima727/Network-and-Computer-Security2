@@ -1,5 +1,7 @@
+#!/usr/bin/env python3
+
 from secure_documents import *
-from algos import generate_RSA, generate_symmetric_key
+from algos import generate_RSA
 import sys
 
 def handle_help():
@@ -21,6 +23,10 @@ def handle_unprotect(input_file, key, output_file):
     print("Executing unprotect() command...")
     unprotect(input_file, key, output_file)
 
+def handle_rsa_generator():
+    generate_RSA("user")
+    generate_RSA("restaurant")
+
 def main():
     if len(sys.argv) < 2 or sys.argv[1] != "ChefLock":
         print("Usage: python main.py ChefLock command [arguments ...]")
@@ -36,10 +42,8 @@ def main():
         handle_check(sys.argv[3], sys.argv[4])
     elif command == "unprotect" and len(sys.argv) == 6:
         handle_unprotect(sys.argv[3], sys.argv[4], sys.argv[5])
-    elif command == "key_gen" and len(sys.argv) == 3:
-        generate_symmetric_key()
     elif command == "rsa_key_gen" and len(sys.argv) ==3:
-        generate_RSA()
+        handle_rsa_generator()
     else:
         print(f"Invalid command or arguments. Use 'python main.py ChefLock help' for help.")
 
