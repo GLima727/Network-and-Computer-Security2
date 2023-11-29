@@ -2,7 +2,7 @@
 
 from secure_documents import *
 from algos import generate_RSA
-import sys
+import argparse
 
 def handle_help():
     # Logic for help command
@@ -27,25 +27,40 @@ def handle_rsa_generator():
     generate_RSA("user")
     generate_RSA("restaurant")
 
-def main():
-    if len(sys.argv) < 2 or sys.argv[1] != "ChefLock":
-        print("Usage: python main.py ChefLock command [arguments ...]")
-        sys.exit(1)
-
-    command = sys.argv[2]
-
-    if command == "help":
-        handle_help()
-    elif command == "protect" and len(sys.argv) == 7:
-        handle_protect(sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6])
-    elif command == "check" and len(sys.argv) == 5:
-        handle_check(sys.argv[3], sys.argv[4])
-    elif command == "unprotect" and len(sys.argv) == 6:
-        handle_unprotect(sys.argv[3], sys.argv[4], sys.argv[5])
-    elif command == "rsa_key_gen" and len(sys.argv) ==3:
-        handle_rsa_generator()
-    else:
-        print(f"Invalid command or arguments. Use 'python main.py ChefLock help' for help.")
-
 if __name__ == "__main__":
-    main()
+    global_parser = argparse.ArgumentParser(
+        prog="ChefLock",
+        description="Protect, Check and Unprotect your restaurant data | Manuel Albino, Tiago Caldas, Guilherme Lima | Instituto Superior Técnico 2023",
+        epilog="Thanks for using %(prog)s! :)",
+    )
+
+    subparsers = global_parser.add_subparsers(
+        title = "command", help= "Command details"
+    )
+
+    protect_parser = subparsers.add_parser("protect", help="protect your file's data with a public key and a private key and output it to a file")
+    protect_parser.add_argument("input_file", help="file to protect")
+    protect_parser.add_argument("private_key", help="private key used to ensure authenticity")
+    protect_parser.add_argument("public_key", help="public key used to encrypt mealVoucher")
+    protect_parser.add_argument("output_file", help="file to output the protected data")
+    protect_parser.set_defaults(func=handle_protect)
+
+    check_parser = subparsers.add_parser("check", help="check your file's data authenticity and integrity with a public key")
+    check_parser.add_argument("input_file", help="file to check")
+    check_parser.add_argument("public_key", help="public key to ensure Digital Signature authenticity")
+    check_parser.set_defaults(func=handle_check)
+
+    unprotect_parser = subparsers.add_parser("unprotect", help="unprotect your file's data with a private key and output it to a file")
+    unprotect_parser.add_argument("input_file", help="file to unprotect")
+    unprotect_parser.add_argument("private_key", help="private key used to decrypt")
+    unprotect_parser.add_argument("output_file", help="file to output the unprotected data")
+    unprotect_parser.set_defaults(func=handle_unprotect)
+
+    args = global_parser.parse_args()
+
+    if args.func == handle_protect:
+        args.func(args.input_file, args.private_key, args.public_key, args.output_file)
+    elif args.func == handle_check:
+        args.func(args.input_file, args.public_key)
+    elif args.func == handle_unprotect:
+        args.func(args.input_file, args.private_key, args.output_file)
