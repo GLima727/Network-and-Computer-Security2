@@ -11,7 +11,7 @@ import json
 
 import secrets
 
-THRESHOLD = 5
+THRESHOLD = 3600
 
 def generate_RSA(who):
     # Generate an RSA key pair
@@ -68,7 +68,7 @@ def generate_signature(file_data, private_key_path):
     print(f"Generated Signature: {signature}")
     return signature
 
-def verify_signature(signature_base64, json_object, public_key_path):
+def check_security(signature_base64, json_object, public_key_path):
 
     print(f"Reading key from {public_key_path}...")
     with open(public_key_path, "rb") as key_file:
@@ -83,18 +83,21 @@ def verify_signature(signature_base64, json_object, public_key_path):
     message_timestamp = datetime.fromisoformat(timestamp)
     timestamp_now = datetime.now()
 
-    result = verify_freshness(timestamp_now, message_timestamp)
-
-    if result:
+    if (timestamp_now - message_timestamp).total_seconds() > THRESHOLD:
         print(f"The Freshness verification failed. The message is not authentic")
+        # missing return with document not secure exception
         return
     else:
         print("Freshness was successfully verified")
 
+
+    # Verifying Signature
     signature = base64.b64decode(signature_base64)
+
     message = json.dumps(json_object)
     
     try:
+        print("Verifying signature...")
         public_key.verify(
             signature,
             message.encode('utf-8'),
@@ -107,13 +110,8 @@ def verify_signature(signature_base64, json_object, public_key_path):
         print("Signature is valid. The message is authentic.")
     except Exception as e:
         print(f"Signature verification failed. The message is not authentic")
+        # missing return with document not secure exception
 
-
-def verify_freshness(timestamp_now, message_timestamp):
-    difference = timestamp_now - message_timestamp 
-
-    # freshness verification
-    return difference.total_seconds() > THRESHOLD
         
 
 def encrypt_with_public_key(data, public_key_path):

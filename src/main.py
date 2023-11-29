@@ -35,7 +35,7 @@ if __name__ == "__main__":
     )
 
     subparsers = global_parser.add_subparsers(
-        title = "command", help= "Command details"
+        title = "commands", help= "Command details"
     )
 
     protect_parser = subparsers.add_parser("protect", help="protect your file's data with a public key and a private key and output it to a file")

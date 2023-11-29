@@ -1,7 +1,7 @@
 import json
 
 from datetime import datetime
-from algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, verify_signature
+from algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, check_security
 
 def readJSONFromFile(file_path):
     try:
@@ -24,23 +24,23 @@ def writeJSONToFile(file_path, data):
         print(f"File not found: {file_path}")
         return 
 
-def protect(file_path, secretkey_path, publickey_path, output_file_path):
+def protect(file_path, private_key_path, public_key_path, output_file_path):
         try:
             json_object = readJSONFromFile(file_path)
             mealVoucher = json_object.get("restaurantInfo", {}).get("mealVoucher")
             
             if mealVoucher is not None:
-                encrypted_mealvoucher = encrypt_with_public_key(mealVoucher, publickey_path)
+                encrypted_mealvoucher = encrypt_with_public_key(mealVoucher, public_key_path)
                 #convert the cipher to hexadecimal in order to be JSON-serializable
                 json_object["restaurantInfo"]["mealVoucher"] = encrypted_mealvoucher.hex()
 
             # Add timestamp to the doc -> freshness
             json_object["timestamp"] = datetime.now().isoformat()
 
-            # Generate and add hmac to the doc -> authenticity
-            signature = generate_signature(json.dumps(json_object), secretkey_path)
+            # Generate and add digital signature to the doc -> authenticity
+            signature = generate_signature(json.dumps(json_object), private_key_path)
 
-            json_object["Signature"] = signature
+            json_object["signature"] = signature
 
             # Write JSON object with security to the document
             writeJSONToFile(output_file_path, json_object)
@@ -56,14 +56,20 @@ def check(file_path, key_path):
     try:
         json_object = readJSONFromFile(file_path)
 
-        # Store received hmac from document if exists
+        if "Signature" and "timestamp" not in json_object:
+             print('Document is not secure!')
+             return
+        
+        # Store received signature from document if exists
         signature_received = json_object["Signature"]
 
         # Remove hmac from object
         json_object.pop("Signature")
 
-        # Verify authenticity
-        verify_signature(signature_received, json_object, key_path)
+        # Verify if document is protected
+        check_security(signature_received, json_object, key_path)
+
+        print("Document is protected!")
     
     except Exception as e:
             print(e)
