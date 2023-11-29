@@ -16,6 +16,17 @@ import secrets
 THRESHOLD = 3600
 
 def generate_RSA(who):
+    """Generate RSA key pair for encryption and decryption.
+
+    Args:
+        who (str): Identifier for the keys to be generated.
+
+    Generates an RSA key pair (public and private keys) and saves them to files 
+    named 'public_key.pem' and 'private_key.pem' in the 'keys/who/' directory.
+
+    Returns:
+        None
+    """
     # Generate an RSA key pair
     key = rsa.generate_private_key(
         public_exponent=65537,  # Commonly used value for RSA
@@ -46,6 +57,18 @@ def generate_RSA(who):
     print("Public and Private keys generated successfully for {}.".format(who))
 
 def generate_signature(file_data, private_key_path):
+    """Generate a digital signature for a given file data using a private key.
+
+    Args:
+        file_data (str): The content of the file as a string.
+        private_key_path (str): Path to the private key file.
+
+    Generates a digital signature for the file data using the private key located 
+    at 'private_key_path'.
+
+    Returns:
+        str: Base64 encoded signature.
+    """
     file_bytes = file_data.encode('utf-8')
 
     print(f"Reading key from {private_key_path}...")
@@ -71,7 +94,19 @@ def generate_signature(file_data, private_key_path):
     return signature
 
 def check_security(signature_base64, json_object, public_key_path):
+    """Verify the security of a JSON object including freshness and signature authenticity.
 
+    Args:
+        signature_base64 (str): Base64 encoded signature to be verified.
+        json_object (dict): JSON object to be checked.
+        public_key_path (str): Path to the public key file.
+
+    Verifies the freshness of the JSON object based on its timestamp, checks the 
+    authenticity of the signature using the public key located at 'public_key_path'.
+
+    Returns:
+        None
+    """
     print(f"Reading key from {public_key_path}...")
     with open(public_key_path, "rb") as key_file:
         public_key = serialization.load_pem_public_key(
@@ -117,7 +152,17 @@ def check_security(signature_base64, json_object, public_key_path):
         
 
 def encrypt_with_public_key(data, public_key_path):
+    """Encrypt data using a public key.
 
+    Args:
+        data (dict): Data to be encrypted (JSON serializable).
+        public_key_path (str): Path to the public key file.
+
+    Encrypts the input 'data' using the public key located at 'public_key_path'.
+
+    Returns:
+        bytes: Encrypted data.
+    """
     #convert the JSON dict to str
     jsondata = json.dumps(data)
 
@@ -139,7 +184,17 @@ def encrypt_with_public_key(data, public_key_path):
     return ciphertext
 
 def decrypt_with_private_key(ciphertext, private_key_path):
+    """Decrypt data using a private key.
 
+    Args:
+        ciphertext (str): Ciphertext to be decrypted.
+        private_key_path (str): Path to the private key file.
+
+    Decrypts the input 'ciphertext' using the private key located at 'private_key_path'.
+
+    Returns:
+        dict: Decrypted JSON object.
+    """
     print(f"Reading key from {private_key_path}...")
     with open(private_key_path, "rb") as key_file:
         private_key = serialization.load_pem_private_key(

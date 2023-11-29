@@ -5,6 +5,13 @@ from algos import generate_signature, encrypt_with_public_key, decrypt_with_priv
 from exceptions.chefLock_exceptions import UnprotectedDocumentException
 
 def readJSONFromFile(file_path):
+    """Reads JSON data from a file.
+
+    :param file_path: Path to the JSON file.
+    :type file_path: str
+    :return: JSON data from the file.
+    :rtype: dict or None
+    """
     try:
         with open(file_path, 'r') as file:
             return json.load(file)
@@ -17,6 +24,13 @@ def readJSONFromFile(file_path):
         return
 
 def writeJSONToFile(file_path, data):
+    """Writes JSON data to a file.
+
+    :param file_path: Path to the JSON file.
+    :type file_path: str
+    :param data: JSON data to be written.
+    :type data: dict
+    """
     try:
         with open(file_path, 'w') as file:
             json.dump(data, file, indent=4)
@@ -26,6 +40,17 @@ def writeJSONToFile(file_path, data):
         return 
 
 def protect(file_path, private_key_path, public_key_path, output_file_path):
+    """Protects a JSON document by encrypting and adding a digital signature.
+
+    :param file_path: Path to the input JSON file.
+    :type file_path: str
+    :param private_key_path: Path to the private key file.
+    :type private_key_path: str
+    :param public_key_path: Path to the public key file.
+    :type public_key_path: str
+    :param output_file_path: Path to the output protected JSON file.
+    :type output_file_path: str
+    """
         try:
             json_object = readJSONFromFile(file_path)
             mealVoucher = json_object.get("restaurantInfo", {}).get("mealVoucher")
@@ -54,6 +79,13 @@ def protect(file_path, private_key_path, public_key_path, output_file_path):
 
 
 def check(file_path, key_path):
+    """Checks the integrity and authenticity of a protected JSON document.
+
+    :param file_path: Path to the input JSON file.
+    :type file_path: str
+    :param key_path: Path to the key file for verification.
+    :type key_path: str
+    """
     try:
         json_object = readJSONFromFile(file_path)
 
@@ -77,6 +109,15 @@ def check(file_path, key_path):
     
 
 def unprotect(file_path, key_path, output_file_path):
+    """Removes protection from a JSON document by decrypting and removing security details.
+
+    :param file_path: Path to the input protected JSON file.
+    :type file_path: str
+    :param key_path: Path to the key file for decryption.
+    :type key_path: str
+    :param output_file_path: Path to the output unprotected JSON file.
+    :type output_file_path: str
+    """
         try:
             json_object = readJSONFromFile(file_path)
 
@@ -101,6 +142,7 @@ def unprotect(file_path, key_path, output_file_path):
             return
         
 def help():
+"""Displays help information for using ChefLock."""
     print(f"Help for ChefLock:")
     print(f"ChefLock help - Print this help message")
     print(f"ChefLock protect (input-file) (key) (output-file) ... - Protect the input file")
