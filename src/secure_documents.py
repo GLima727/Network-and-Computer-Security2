@@ -2,6 +2,7 @@ import json
 
 from datetime import datetime
 from algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, check_security
+from exceptions.chefLock_exceptions import UnprotectedDocumentException
 
 def readJSONFromFile(file_path):
     try:
@@ -56,15 +57,14 @@ def check(file_path, key_path):
     try:
         json_object = readJSONFromFile(file_path)
 
-        if "Signature" and "timestamp" not in json_object:
-             print('Document is not secure!')
-             return
-        
-        # Store received signature from document if exists
-        signature_received = json_object["Signature"]
+        if "signature" not in json_object or "timestamp" not in json_object:
+            raise UnprotectedDocumentException()
+
+        # Store received hmac from document if exists
+        signature_received = json_object["signature"]
 
         # Remove hmac from object
-        json_object.pop("Signature")
+        json_object.pop("signature")
 
         # Verify if document is protected
         check_security(signature_received, json_object, key_path)
@@ -87,8 +87,8 @@ def unprotect(file_path, key_path, output_file_path):
                 json_object["restaurantInfo"]["mealVoucher"] = decrypted_mealvoucher
 
             #Remove timestamp and hmac
-            if "Signature" and "timestamp" in json_object:
-                json_object.pop("Signature")
+            if "signature" and "timestamp" in json_object:
+                json_object.pop("signature")
                 json_object.pop("timestamp")
             
             # Write JSON object without security to the document

@@ -7,6 +7,8 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives import hashes
 
+from exceptions.chefLock_exceptions import UnprotectedDocumentException
+
 import json
 
 import secrets
@@ -85,8 +87,7 @@ def check_security(signature_base64, json_object, public_key_path):
 
     if (timestamp_now - message_timestamp).total_seconds() > THRESHOLD:
         print(f"The Freshness verification failed. The message is not authentic")
-        # missing return with document not secure exception
-        return
+        raise UnprotectedDocumentException()
     else:
         print("Freshness was successfully verified")
 
@@ -97,7 +98,7 @@ def check_security(signature_base64, json_object, public_key_path):
     message = json.dumps(json_object)
     
     try:
-        print("Verifying signature...")
+        print("Verifying Signature...")
         public_key.verify(
             signature,
             message.encode('utf-8'),
@@ -110,6 +111,7 @@ def check_security(signature_base64, json_object, public_key_path):
         print("Signature is valid. The message is authentic.")
     except Exception as e:
         print(f"Signature verification failed. The message is not authentic")
+        raise UnprotectedDocumentException()
         # missing return with document not secure exception
 
         
