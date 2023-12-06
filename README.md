@@ -10,7 +10,7 @@
 | 99077  |  Guilherme Lima   | <https://github.com/GLima727>    | <mailto:guilhermegutierrez727@tecnico.ulisboa.pt>     |
 | 99125  |   Tiago Caldas    | <https://github.com/caldas479>   | <mailto:tiago.rodrigues.caldas@tecnico.ulisboa.pt>    |
 
-![Alice](img/ManuelAlbino.jpg) ![Bob](img/GuilhermeLima.png) ![Charlie](img/charlie.png)
+![Alice](img/ManuelAlbino.png) ![Bob](img/GuilhermeLima.png) ![Charlie](img/TiagoCaldas.png)
 
 *(add face photos with 150px height; faces should have similar size and framing)*
 
