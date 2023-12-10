@@ -1,0 +1,37 @@
+{
+    "restaurantInfo": {
+        "owner": "John Smith",
+        "restaurant": "Smith's Bistro",
+        "address": "123 Main Street, Anytown",
+        "genre": [
+            "American",
+            "Steakhouse"
+        ],
+        "menu": [
+            {
+                "itemName": "Ribeye Steak",
+                "category": "Meat",
+                "description": "Juicy ribeye steak seasoned and grilled to perfection.",
+                "price": 29.99,
+                "currency": "USD"
+            },
+            {
+                "itemName": "Grilled Salmon",
+                "category": "Fish",
+                "description": "Fresh Atlantic salmon served with lemon butter sauce.",
+                "price": 25.99,
+                "currency": "USD"
+            },
+            {
+                "itemName": "Vegetable Stir-Fry",
+                "category": "Vegetarian",
+                "description": "Assorted vegetables stir-fried in a savory sauce.",
+                "price": 18.99,
+                "currency": "USD"
+            }
+        ],
+        "mealVoucher": "7c28cb660a8beafda680c587159cf1931d7360d5646cf0865d85a76802ab10fc2ac8742653d815f04710539d9c8e1eb60e0bf454e1f4418380be2283169020a7d52bd438daada2aff0b7c23e141b35d7d07e0cea5e555fe5b5e2fce82b308a8f2938d48a1f128577130b1daacbd70fb7960aecc66ed74096618521282d0804425325285b8cb97d8c2b15fc3b5e9334a26e68de449811b8dad639d8118fc3c13955902af2e80d3f6b893267dbc20f638100f716783673330e68be1296ed7c107d6b23638f9d29ccccf9b12a29ab5fa811bfc4e272127d924364daada63373f49f0b5746611e08e2af76592871f96677862db14f2ea6b2c34924dc71aef9dabe00"
+    },
+    "timestamp": "2023-12-10T16:33:12.187862",
+    "signature": "Xz6Uy3xPo3jnuB0kP5n2joldimM7G6n3ehLL+ESvdYSDimMsR+IlipxLauFWyA4NGq194C8qJarryG74MN+/ywL8FaIcdIpFzDmKW8EYqkcD7s8m1LqN6mz2VRjIvaPPpR1EF5ohGI3Xvx7HILUIjerJPQPR2e3PCCnhOspmg/F/Av4AmHT1fp+mHWARq0n13mhOmuRADGMgw3m0gzj2fo4Q1Hig6O8E4YGTrR5aXEHg55btnYFe53bP8iIVf77fvcGBLNqJKpwwtFwSNPp67jKzhfl+ig1Z9mwActVpM0MHaovlENxCtFp9KE28g6mdXFSAQwDMOXmDuxhUjVUhDQ=="
+}

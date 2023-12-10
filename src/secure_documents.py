@@ -51,31 +51,31 @@ def protect(file_path, private_key_path, public_key_path, output_file_path):
     :param output_file_path: Path to the output protected JSON file.
     :type output_file_path: str
     """
-        try:
-            json_object = readJSONFromFile(file_path)
-            mealVoucher = json_object.get("restaurantInfo", {}).get("mealVoucher")
-            
-            if mealVoucher is not None:
-                encrypted_mealvoucher = encrypt_with_public_key(mealVoucher, public_key_path)
-                #convert the cipher to hexadecimal in order to be JSON-serializable
-                json_object["restaurantInfo"]["mealVoucher"] = encrypted_mealvoucher.hex()
+    try:
+        json_object = readJSONFromFile(file_path)
+        mealVoucher = json_object.get("restaurantInfo", {}).get("mealVoucher")
+        
+        if mealVoucher is not None:
+            encrypted_mealvoucher = encrypt_with_public_key(mealVoucher, public_key_path)
+            #convert the cipher to hexadecimal in order to be JSON-serializable
+            json_object["restaurantInfo"]["mealVoucher"] = encrypted_mealvoucher.hex()
 
-            # Add timestamp to the doc -> freshness
-            json_object["timestamp"] = datetime.now().isoformat()
+        # Add timestamp to the doc -> freshness
+        json_object["timestamp"] = datetime.now().isoformat()
 
-            # Generate and add digital signature to the doc -> authenticity
-            signature = generate_signature(json.dumps(json_object), private_key_path)
+        # Generate and add digital signature to the doc -> authenticity
+        signature = generate_signature(json.dumps(json_object), private_key_path)
 
-            json_object["signature"] = signature
+        json_object["signature"] = signature
 
-            # Write JSON object with security to the document
-            writeJSONToFile(output_file_path, json_object)
+        # Write JSON object with security to the document
+        writeJSONToFile(output_file_path, json_object)
 
-            print(f"The document {file_path} is protected!")
+        print(f"The document {file_path} is protected!")
 
-        except Exception as e:
-            print(e)
-            return
+    except Exception as e:
+        print(e)
+        return
 
 
 def check(file_path, key_path):
@@ -118,31 +118,31 @@ def unprotect(file_path, key_path, output_file_path):
     :param output_file_path: Path to the output unprotected JSON file.
     :type output_file_path: str
     """
-        try:
-            json_object = readJSONFromFile(file_path)
+    try:
+        json_object = readJSONFromFile(file_path)
 
-            mealVoucher = json_object.get("restaurantInfo", {}).get("mealVoucher")
-            
-            if mealVoucher is not None:
-                decrypted_mealvoucher = decrypt_with_private_key(mealVoucher, key_path)
-                json_object["restaurantInfo"]["mealVoucher"] = decrypted_mealvoucher
-
-            #Remove timestamp and hmac
-            if "signature" and "timestamp" in json_object:
-                json_object.pop("signature")
-                json_object.pop("timestamp")
-            
-            # Write JSON object without security to the document
-            writeJSONToFile(output_file_path, json_object)
-            
-            print(f"The document {file_path} is not protected!")
+        mealVoucher = json_object.get("restaurantInfo", {}).get("mealVoucher")
         
-        except Exception as e:
-            print(e)
-            return
+        if mealVoucher is not None:
+            decrypted_mealvoucher = decrypt_with_private_key(mealVoucher, key_path)
+            json_object["restaurantInfo"]["mealVoucher"] = decrypted_mealvoucher
+
+        #Remove timestamp and hmac
+        if "signature" and "timestamp" in json_object:
+            json_object.pop("signature")
+            json_object.pop("timestamp")
+        
+        # Write JSON object without security to the document
+        writeJSONToFile(output_file_path, json_object)
+        
+        print(f"The document {file_path} is not protected!")
+    
+    except Exception as e:
+        print(e)
+        return
         
 def help():
-"""Displays help information for using ChefLock."""
+    """Displays help information for using ChefLock."""
     print(f"Help for ChefLock:")
     print(f"ChefLock help - Print this help message")
     print(f"ChefLock protect (input-file) (key) (output-file) ... - Protect the input file")

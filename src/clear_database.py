@@ -7,4 +7,3 @@ metadata = MetaData()
 metadata.reflect(bind=engine)
 
 metadata.drop_all(engine)
-metadata.create_all(engine)

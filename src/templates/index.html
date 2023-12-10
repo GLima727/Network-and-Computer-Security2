@@ -55,19 +55,34 @@
     </table>
 
     <script>
-        // Fetch meal vouchers from Flask API
         fetch('/restaurant/api')
             .then(response => response.json())
-            .then(mealVouchers => {
+            .then(data => {
+                const users = data.users;
+                const restaurants = data.restaurants;
+    
                 const mealVouchersTable = document.getElementById('mealVouchersTable');
-                mealVouchers.forEach(voucher => {
+    
+                users.forEach(user => {
                     const row = document.createElement('tr');
                     row.innerHTML = `
-                        <td>${voucher.restaurant.id}</td>
-                        <td>${voucher.restaurant.owner}</td>
-                        <td>${voucher.restaurant.restaurant}</td>
-                        <td>${voucher.meal_voucher.code}</td>
-                        <td>${voucher.meal_voucher.description}</td>
+                        <td>${user.id}</td>
+                        <td>${user.username}</td>
+                        <td>${user.password}</td>
+                        <td>${user.private_key}</td>
+                        <td>User</td>
+                    `;
+                    mealVouchersTable.appendChild(row);
+                });
+    
+                restaurants.forEach(restaurant => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${restaurant.id}</td>
+                        <td></td>
+                        <td>${restaurant.restaurant_name}</td>
+                        <td>${restaurant.protected_document}</td>
+                        <td>${restaurant.public_key}</td>
                     `;
                     mealVouchersTable.appendChild(row);
                 });

@@ -1,0 +1,37 @@
+{
+    "restaurantInfo": {
+        "owner": "Carlos Gonzalez",
+        "restaurant": "El Pueblo",
+        "address": "Calle Principal, 15, Madrid",
+        "genre": [
+            "Spanish",
+            "Tapas"
+        ],
+        "menu": [
+            {
+                "itemName": "Paella Valenciana",
+                "category": "Rice Dish",
+                "description": "Traditional Valencian rice dish with seafood and saffron.",
+                "price": 26.5,
+                "currency": "EUR"
+            },
+            {
+                "itemName": "Patatas Bravas",
+                "category": "Appetizer",
+                "description": "Crispy potatoes served with a spicy tomato sauce.",
+                "price": 8.99,
+                "currency": "EUR"
+            },
+            {
+                "itemName": "Gazpacho",
+                "category": "Soup",
+                "description": "Chilled tomato-based soup with vegetables.",
+                "price": 6.5,
+                "currency": "EUR"
+            }
+        ],
+        "mealVoucher": "6808e36272845f34253c097737df769575c996a07137ec2a9cbeb04be33c4b513c1220bfe47ce4de2a36c33db5f962dffd17465e4fcaf3d013137f54c502769619976069d08366bd76ba7e1ed501f8df6eeb8ec9966e2b18ce3089c60154a31e699cafd40ae02d629fa7cb3b1968498d4933a4d74c989364b091a48cb331cc90447b661f65d8731ef54c9dad6c251af22c279052f47ba5ba95f6a7e12e68a7180b46905612f53b6a62a3a46891feb768de5f362c65245e7dbf4dfd4994cb7d8951fe83332c52570baa884b7b6219107f5037db5c2e7539df6b5b4b526de667a8f628b1a289c7e69f0442237166be00f1599328aa3aead434d18a8bd1bb101fbd"
+    },
+    "timestamp": "2023-12-10T16:33:59.544718",
+    "signature": "TWXYzsXDegrS5HVu1RmvDq0dTG+72upN551XD1Qf70oOr1oeXIY8ue/gj3F4zeCosjyYcfzezDJkbKKFL0cSf/cmg+j6avZc/hDbV5nJ9tJS2Ha2lq0NQu1ZNTbIYoe6pnN4YoU9Kv6M7DPA8yFku4M52H57Wsr0YA2jPm3Ja2MPYBBkyZuBNGNLeRNxpBSbuqcCMu3/xyeEMV6RBr8Ldgj2sFkLBikJpSDtVFWoAD8QyUjXI6+V7aatDyvaomx/GqhjgAX6NuI1E+qGdUDAWxzk8xj3WZhcF0NG6SiNVUse5MTsPoj+K4DMKrnc1SvLQ/e0xc7Yz1IJQlmaqLHgnQ=="
+}

@@ -1,82 +1,87 @@
-from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Float, Text
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Float, Text, Table
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy import create_engine, MetaData
-import json
-import sys
 
-# Create a SQLite database file or connect to an existing one
-engine = create_engine('sqlite:///databases/chef_lock.db', echo=True)  # Replace with your database file name
+engine = create_engine('sqlite:///databases/chef_lock.db', echo=True)
 Base = declarative_base()
 Session = sessionmaker(bind=engine)
 session = Session()
 
-class RestaurantInfo(Base):
-    __tablename__ = 'restaurant_info'
+class User(Base):
+    __tablename__ = 'users_info'
 
     id = Column(Integer, primary_key=True)
-    owner = Column(String)
-    restaurant = Column(String)
-    address = Column(String)
-    genre = Column(Text)
-    meal_voucher_code = Column(String)
-    meal_voucher_description = Column(String)
+    username = Column(String)
+    password = Column(String)
+    private_key = Column(String)
+    documents = relationship('Document', backref='user')  # One-to-many relationship with Document
 
-class MenuItem(Base):
-    __tablename__ = 'menu_items'
+class Document(Base):
+    __tablename__ = 'documents_info'
 
     id = Column(Integer, primary_key=True)
-    restaurant_id = Column(Integer, ForeignKey('restaurant_info.id'))
-    item_name = Column(String)
-    category = Column(String)
-    description = Column(String)
-    price = Column(Float)
-    currency = Column(String)
-    restaurant = relationship('RestaurantInfo', backref='menu_items')
+    user_id = Column(Integer, ForeignKey('users_info.id'))  # Foreign key referencing the users_info table
+    document_name = Column(String)
+    protected_document = Column(Text)
+    public_key = Column(String)
 
-def populate(file_path):
-    Base.metadata.create_all(engine)
+Base.metadata.create_all(engine)
 
-    with open(file_path, 'r') as file:
-        jsondata = json.load(file)
-
-    restaurant_data = jsondata.get('restaurantInfo')
-
-    restaurant_info = RestaurantInfo(
-        owner=restaurant_data['owner'],
-        restaurant=restaurant_data['restaurant'],
-        address=restaurant_data['address'],
-        genre=json.dumps(restaurant_data['genre']),
-        meal_voucher_code=restaurant_data['mealVoucher']['code'],
-        meal_voucher_description=restaurant_data['mealVoucher']['description']
+def populate():
+    # Create the first user (JohnDoe) and associate documents with this user
+    john_doe = User(
+        username='JohnDoe',
+        password='securepassword',
+        private_key='supersecretkey',
     )
+    session.add(john_doe)
 
-    session.add(restaurant_info)
+    document1 = Document(
+        document_name='Document 1',
+        protected_document='Some text',
+        public_key='some_key',
+        user=john_doe
+    )
+    session.add(document1)
+
+    document2 = Document(
+        document_name='Document 2',
+        protected_document='Some other text',
+        public_key='another_key',
+        user=john_doe
+    )
+    session.add(document2)
+
+    # Commit changes for the first user
     session.commit()
 
-    menu_data = jsondata.get('restaurantInfo', {}).get('menu', [])
+    # Create a new user (JaneDoe) and associate existing documents with this user
+    jane_doe = User(
+        username='JaneDoe',
+        password='anotherpassword',
+        private_key='anothersecretkey',
+    )
+    session.add(jane_doe)
 
-    for item_data in menu_data:
-        menu_item = MenuItem(
-            restaurant=restaurant_info,
-            item_name=item_data['itemName'],
-            category=item_data['category'],
-            description=item_data['description'],
-            price=item_data['price'],
-            currency=item_data['currency']
+    # Get the existing documents and associate them with the new user
+    john_documents = session.query(Document).filter_by(user=john_doe).all()
+
+    for doc in john_documents:
+        new_doc = Document(
+            document_name=doc.document_name,
+            protected_document='Different text for JaneDoe',
+            public_key=doc.public_key,
+            user=jane_doe
         )
-        session.add(menu_item)
+        session.add(new_doc)
 
+    # Commit changes for the second user
     session.commit()
+
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python create_database.py json_file")
-        sys.exit(1)
-
-    json_file = sys.argv[1]
-    populate(json_file)
+    populate()
 
 if __name__ == "__main__":
     main()
