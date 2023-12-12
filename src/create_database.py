@@ -3,7 +3,18 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy import create_engine, MetaData
 
-engine = create_engine('sqlite:///databases/chef_lock.db', echo=True)
+db_username = 'postgres'
+db_password = '123'
+db_host = 'localhost'
+db_name = 'postgres'
+
+# Construct the PostgreSQL connection string
+postgres_url = f'postgresql+psycopg2://{db_username}:{db_password}@{db_host}/{db_name}'
+engine = create_engine(postgres_url, echo=True)
+
+# Create the PostgreSQL engine
+engine = create_engine(postgres_url, echo=True)
+
 Base = declarative_base()
 Session = sessionmaker(bind=engine)
 session = Session()
