@@ -1,3 +1,4 @@
+import json
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Float, Text, Table
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
@@ -12,12 +13,14 @@ db_name = 'postgres'
 postgres_url = f'postgresql+psycopg2://{db_username}:{db_password}@{db_host}/{db_name}'
 engine = create_engine(postgres_url, echo=True)
 
-# Create the PostgreSQL engine
-engine = create_engine(postgres_url, echo=True)
-
 Base = declarative_base()
 Session = sessionmaker(bind=engine)
 session = Session()
+
+metadata = MetaData()
+metadata.reflect(bind=engine)
+metadata.drop_all(engine)
+
 
 class User(Base):
     __tablename__ = 'users_info'
@@ -48,9 +51,12 @@ def populate():
     )
     session.add(john_doe)
 
+    with open('intro/inputs/document1.json', 'r') as file:
+        document1json = json.load(file)
+
     document1 = Document(
         document_name='Document 1',
-        protected_document='Some text',
+        protected_document= json.dumps(document1json),
         public_key='some_key',
         user=john_doe
     )
@@ -90,9 +96,5 @@ def populate():
     # Commit changes for the second user
     session.commit()
 
-
-def main():
-    populate()
-
 if __name__ == "__main__":
-    main()
+    populate()

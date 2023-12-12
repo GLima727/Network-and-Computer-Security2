@@ -1,5 +1,5 @@
-from flask import Flask, jsonify, request, render_template, session
-from create_database import Document, User, Session
+from flask import Flask, jsonify, request, session
+from init_db import Document, User, Session
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key_here'
@@ -7,99 +7,39 @@ app.secret_key = 'your_secret_key_here'
 db_session = Session()
 
 @app.post('/login')
-def login(usr,pswd):
-    user = db_session.query(User).filter_by(username=usr, password=pswd)
+def login():
+    data = request.get_json()
+    if not data or 'usr' not in data or 'pswd' not in data:
+        return jsonify({'message': 'Invalid request. Provide username and password in JSON.'}), 400
+
+    usr = data.get('usr')
+    pswd = data.get('pswd')
+    user = db_session.query(User).filter_by(username=usr, password=pswd).first()
+    
     if user:
-        session['logged_in_user'] = user
+        session['logged_in_user'] = user.id
+        return jsonify({'message': 'Login successful!'}), 200
     else:
         return jsonify({'message': 'Login failed! Invalid credentials.'}), 401
 
 
-@app.get('/vouchers')
-def vouchers():
-    user = session.get('logged_in_user')
-    if user:
-        vouchers = db_session.query(Document).filter_by(user_id=user.id)
+@app.get('/documents')
+def documents():
+    logged_in_user = session.get('logged_in_user')
 
+    if logged_in_user:
+        documents = db_session.query(Document).filter_by(user_id=logged_in_user).all()
+        document_list = []
+        for doc in documents:
+            document_info = {
+                "Document Name": doc.document_name,
+                "Text": doc.protected_document
+            }
+            document_list.append(document_info)
 
-
-@app.route('/restaurant/api', methods=['GET'])
-def get_restaurant_data():
-    users = db_session.query(User).all()
-    restaurants = db_session.query(Document).all()
-
-    user_data = [
-        {
-            'id': user.id,
-            'username': user.username,
-            'password': user.password,
-            'private_key': user.private_key
-        }
-        for user in users
-    ]
-
-    restaurant_data = [
-        {
-            'id': restaurant.id,
-            'restaurant_name': restaurant.restaurant_name,
-            'protected_document': restaurant.protected_document,
-            'public_key': restaurant.public_key
-        }
-        for restaurant in restaurants
-    ]
-
-    return jsonify({
-        'users': user_data,
-        'restaurants': restaurant_data
-    })
-
-@app.route('/restaurant', methods=['GET'])
-def render_index():
-    return render_template('index.html')
-
-@app.route('/register', methods=['POST'])
-def register():
-    data = request.get_json()
-    username = data.get('username')
-    password = data.get('password')
-
-    if not (username and password):
-        return jsonify({'message': 'Username and password are required!'}), 400
-
-    new_user = User(username=username, password=password)
-    db_session.add(new_user)
-    db_session.commit()
-
-
-    #generate keys for new user
-
-    return jsonify({'message': 'Registration successful!'}), 200
-
-@app.route('/login_page')
-def login_page():
-    return render_template('login.html')
-
-@app.route('/get_user_info', methods=['POST'])
-def get_user_info():
-
-    logged_in_username = session.get('logged_in_user')  # Retrieve last logged-in username from the db_session
-    print(logged_in_username)
-    user = db_session.query(User).filter_by(username=logged_in_username).first()
-
-    if user:
-        user_data = {
-            'id': user.id,
-            'username': user.username,
-            'password': user.password,
-            'private_key': user.private_key
-        }
-        return jsonify({'user': user_data}), 200
+        return jsonify(document_list)
     else:
-        return jsonify({'user': None}), 404
-    
-@app.route('/user_page')
-def user_page():
-    return render_template('user.html')  
+        return jsonify({"error": "User not logged."}), 404
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host="localhost", port=8000, debug=True)
