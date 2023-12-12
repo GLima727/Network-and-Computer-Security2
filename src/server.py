@@ -1,15 +1,32 @@
 from flask import Flask, jsonify, request, render_template, session
-from create_database import Restaurant, User, Session
+from create_database import Document, User, Session
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key_here'
 
 db_session = Session()
 
+@app.post('/login')
+def login(usr,pswd):
+    user = db_session.query(User).filter_by(username=usr, password=pswd)
+    if user:
+        session['logged_in_user'] = user
+    else:
+        return jsonify({'message': 'Login failed! Invalid credentials.'}), 401
+
+
+@app.get('/vouchers')
+def vouchers():
+    user = session.get('logged_in_user')
+    if user:
+        vouchers = db_session.query(Document).filter_by(user_id=user.id)
+
+
+
 @app.route('/restaurant/api', methods=['GET'])
 def get_restaurant_data():
     users = db_session.query(User).all()
-    restaurants = db_session.query(Restaurant).all()
+    restaurants = db_session.query(Document).all()
 
     user_data = [
         {
@@ -57,23 +74,6 @@ def register():
     #generate keys for new user
 
     return jsonify({'message': 'Registration successful!'}), 200
-
-@app.route('/login', methods=['POST'])
-def login():
-    data = request.get_json()
-    login_username = data.get('loginUsername')
-    login_password = data.get('loginPassword')
-
-    if not (login_username and login_password):
-        return jsonify({'message': 'Username and password are required!'}), 400
-
-    user = db_session.query(User).filter_by(username=login_username, password=login_password).first()
-
-    if user:
-        session['logged_in_user'] = user.username
-        return jsonify({'message': 'Login successful!'}), 200
-    else:
-        return jsonify({'message': 'Login failed! Invalid credentials.'}), 401
 
 @app.route('/login_page')
 def login_page():
