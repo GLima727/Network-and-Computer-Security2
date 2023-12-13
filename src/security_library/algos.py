@@ -9,8 +9,6 @@ from cryptography.hazmat.primitives import hashes
 
 import json
 
-import secrets
-
 THRESHOLD = 3600
 
 def generate_RSA(who):
@@ -325,6 +323,6 @@ rev = {
     "restaurant": "Smith's Bistro"
 }
 
-new_rev = sign_review(rev, "keys/users/user1/private_key.pem")
-print(new_rev)
-print(verify_review(new_rev, "keys/users/user1/public_key.pem"))
+#new_rev = sign_review(rev, "keys/users/user1/private_key.pem")
+#print(new_rev)
+#print(verify_review(new_rev, "keys/users/user1/public_key.pem"))

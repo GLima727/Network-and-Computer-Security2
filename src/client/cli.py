@@ -1,5 +1,6 @@
 from __future__ import print_function, unicode_literals
-from security_library.secure_documents import *
+#from security_library.secure_documents import *
+import json
 import connection_interface
 import pprint
 from PyInquirer import prompt
@@ -22,14 +23,13 @@ def login():
     ]
     answers = prompt(questions, style=custom_style_2)
 
-    print(answers["username"])
-    print(answers["password"])
     print("Logging in ...")
     status_code = connection_interface.login(answers["username"], answers["password"])
+
     if status_code == 200:
-        print("Logged in")
-    else:
-        print("Error: Logging in")
+        print("Welcome, {}".format(answers["username"]))
+
+    return status_code
     
 def options():
     questions = [
@@ -39,7 +39,7 @@ def options():
         'message': 'What do you want to do',
         'choices' : [
             'View vouchers',
-            'Give review',
+            'Review restaurant',
             'Transfer Voucher',
             'Use Voucher'
         ]
@@ -49,11 +49,25 @@ def options():
 
     if answers["option"] == 'View vouchers':
         json_object = connection_interface.vouchers()
-        # json_object = json.loads(json_data)
 
-        #json_formatted_str = json.dumps(json_object, indent=2, separators=['\\'])
-        pprint.pprint(json_object)
+        data = ""
+        for obj in json_object:
+            #TO DO: ver se está vazio
+            obj = json.loads(obj["Text"])
+            data += '\n'
+            #TO DO: desencriptar
+            data += obj["restaurantInfo"]["restaurant"] + ":"
+            if ("mealVoucher" in obj["restaurantInfo"]):
+                data += obj["restaurantInfo"]["mealVoucher"]
+            data += '\n'
+        print(data)
 
 if __name__ == "__main__":
-    login()
-    options()
+    result = login()
+
+    if result == 200:
+        options()
+    elif result == 401:
+        print("Wrong credentials")
+    else:
+        print("Problem with the Server")
