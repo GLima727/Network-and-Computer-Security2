@@ -39,6 +39,7 @@ class Document(Base):
     document_name = Column(String)
     protected_document = Column(Text)
     public_key = Column(String)
+    review = Column(Text, nullable=True)
 
 Base.metadata.create_all(engine)
 
