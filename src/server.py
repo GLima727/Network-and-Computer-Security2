@@ -8,11 +8,11 @@ db_session = Session()
 
 @app.post('/login')
 def login():
-    auth = request.authorization
+    # auth = request.authorization
 
-    if auth:
-        usr = auth.username
-        pswd = auth.password
+    # if auth:
+    #     usr = auth.username
+    #     pswd = auth.password
 
     data = request.get_json()
     if not data or 'usr' not in data or 'pswd' not in data:
@@ -20,6 +20,7 @@ def login():
 
     usr = data.get('usr')
     pswd = data.get('pswd')
+
     user = db_session.query(User).filter_by(username=usr, password=pswd).first()
     
     if user:
@@ -70,4 +71,4 @@ def review():
                 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, host='localhost', port=8000)

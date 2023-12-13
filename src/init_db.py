@@ -17,10 +17,6 @@ Base = declarative_base()
 Session = sessionmaker(bind=engine)
 session = Session()
 
-metadata = MetaData()
-metadata.reflect(bind=engine)
-metadata.drop_all(engine)
-
 
 class User(Base):
     __tablename__ = 'users_info'
@@ -44,30 +40,33 @@ class Document(Base):
 Base.metadata.create_all(engine)
 
 def populate():
-    # Create the first user (JohnDoe) and associate documents with this user
-    john_doe = User(
-        username='JohnDoe',
-        password='securepassword',
+
+    user1 = User(
+        username='User1',
+        password='123',
         private_key='supersecretkey',
     )
-    session.add(john_doe)
+    session.add(user1)
 
-    with open('intro/inputs/document1.json', 'r') as file:
+    with open('intro/outputs/document1_user1_protected', 'r') as file:
         document1json = json.load(file)
 
     document1 = Document(
         document_name='Document 1',
         protected_document= json.dumps(document1json),
         public_key='some_key',
-        user=john_doe
+        user=user1
     )
     session.add(document1)
 
+    with open('intro/outputs/document2_user1_protected', 'r') as file:
+        document2json = json.load(file)
+
     document2 = Document(
         document_name='Document 2',
-        protected_document='Some other text',
+        protected_document=json.dumps(document2json),
         public_key='another_key',
-        user=john_doe
+        user=user1
     )
     session.add(document2)
 
