@@ -8,9 +8,15 @@ db_session = Session()
 
 @app.post('/login')
 def login():
+    auth = request.authorization
+
+    if auth:
+        usr = auth.username
+        pswd = auth.password
+
     data = request.get_json()
     if not data or 'usr' not in data or 'pswd' not in data:
-        return jsonify({'message': 'Invalid request. Provide username and password in JSON.'}), 400
+        return jsonify({'message': 'Invalid request. Provide usr: username and pswd: password in JSON.'}), 400
 
     usr = data.get('usr')
     pswd = data.get('pswd')
@@ -40,6 +46,28 @@ def documents():
         return jsonify(document_list)
     else:
         return jsonify({"error": "User not logged."}), 404
+    
+@app.post('/review')
+def review():
+    data = request.get_json()
+    if not data or 'restaurant' not in data or 'review' not in data:
+        return jsonify({'message': 'Invalid request. Provide restaurant: name and review: value in JSON.'}), 400
+    
+    logged_in_user = session.get('logged_in_user')
+    if logged_in_user:
+        documents = db_session.query(Document).filter_by(user_id=logged_in_user).all()
+        for doc in documents:
+            rest_info = doc.protected_document['restaurant_info']
+            rest_name = rest_info['restaurant']
+            if rest_name == data.get('restaurant'):
+                doc.review = data.get('review')
+                db_session.commit()
+                return jsonify({'message': 'Review added successfully.'}), 200
+            
+        return jsonify({'message': 'Restaurant not found.'}), 404 
+    
+    return jsonify({'message': 'User not logged in.'}), 404          
+                
 
 if __name__ == '__main__':
-    app.run(host="localhost", port=8000, debug=True)
+    app.run(debug=True)
