@@ -48,7 +48,7 @@ def populate():
     )
     session.add(user1)
 
-    with open('intro/outputs/document1_user1_protected', 'r') as file:
+    with open('intro/outputs/document1_user1_protected.json', 'r') as file:
         document1json = json.load(file)
 
     document1 = Document(
@@ -59,7 +59,7 @@ def populate():
     )
     session.add(document1)
 
-    with open('intro/outputs/document2_user1_protected', 'r') as file:
+    with open('intro/outputs/document2_user1_protected.json', 'r') as file:
         document2json = json.load(file)
 
     document2 = Document(
@@ -70,30 +70,6 @@ def populate():
     )
     session.add(document2)
 
-    # Commit changes for the first user
-    session.commit()
-
-    # Create a new user (JaneDoe) and associate existing documents with this user
-    jane_doe = User(
-        username='JaneDoe',
-        password='anotherpassword',
-        private_key='anothersecretkey',
-    )
-    session.add(jane_doe)
-
-    # Get the existing documents and associate them with the new user
-    john_documents = session.query(Document).filter_by(user=user1).all()
-
-    for doc in john_documents:
-        new_doc = Document(
-            document_name=doc.document_name,
-            protected_document='Different text for JaneDoe',
-            public_key=doc.public_key,
-            user=jane_doe
-        )
-        session.add(new_doc)
-
-    # Commit changes for the second user
     session.commit()
 
 if __name__ == "__main__":
