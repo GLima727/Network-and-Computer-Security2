@@ -24,7 +24,7 @@ class User(Base):
     id = Column(Integer, primary_key=True)
     username = Column(String)
     password = Column(String)
-    private_key = Column(String)
+    public_key = Column(String)
     documents = relationship('Document', backref='user')  # One-to-many relationship with Document
 
 class Document(Base):
@@ -35,7 +35,7 @@ class Document(Base):
     document_name = Column(String)
     protected_document = Column(Text)
     public_key = Column(String)
-    review = Column(Text, nullable=True)
+    review = Column(Integer, nullable=True)
 
 Base.metadata.create_all(engine)
 
@@ -44,7 +44,7 @@ def populate():
     user1 = User(
         username='User1',
         password='123',
-        private_key='supersecretkey',
+        public_key='/keys/users/user1/public_key.pem',
     )
     session.add(user1)
 
@@ -54,7 +54,6 @@ def populate():
     document1 = Document(
         document_name='Document 1',
         protected_document= json.dumps(document1json),
-        public_key='some_key',
         user=user1
     )
     session.add(document1)
@@ -65,7 +64,7 @@ def populate():
     document2 = Document(
         document_name='Document 2',
         protected_document=json.dumps(document2json),
-        public_key='another_key',
+        public_key='/keys/users/user1/public_key.pem',
         user=user1
     )
     session.add(document2)

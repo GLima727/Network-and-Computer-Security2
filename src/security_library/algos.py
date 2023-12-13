@@ -7,8 +7,6 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives import hashes
 
-from exceptions.chefLock_exceptions import UnprotectedDocumentException
-
 import json
 
 import secrets
@@ -219,3 +217,114 @@ def decrypt_with_private_key(ciphertext, private_key_path):
     # Convert the decrypted data to a JSON object
     json_object = json.loads(decrypted_data.decode('utf-8'))
     return json_object
+
+def verify_review(review, public_key_path):
+    """Verify the security of a JSON object including freshness and signature authenticity.
+
+    Args:
+        review: JSON object to be checked.
+        public_key_path (str): Path to the public key file.
+
+    Verifies the freshness of the JSON object based on its timestamp, checks the 
+    authenticity of the signature using the public key located at 'public_key_path'.
+
+    Returns:
+        bool: True if the review is valid, False otherwise.
+    """
+    print(f"Reading key from {public_key_path}...")
+    with open(public_key_path, "rb") as key_file:
+        public_key = serialization.load_pem_public_key(
+            key_file.read(),
+            backend=default_backend()
+        )
+
+    timestamp = review["timestamp"]
+
+    print("Verifying Freshness")
+    message_timestamp = datetime.fromisoformat(timestamp)
+    timestamp_now = datetime.now()
+
+    if (timestamp_now - message_timestamp).total_seconds() > THRESHOLD:
+        print(f"The Freshness verification failed. The message is not authentic")
+        return False
+    else:
+        print("Freshness was successfully verified")
+
+     # Store received hmac from document if exists
+    signature_received = review["signature"]
+
+    # Remove hmac from object
+    review.pop("signature")
+
+    # Verifying Signature
+    signature = base64.b64decode()
+
+    message = json.dumps(review)
+    
+    try:
+        print("Verifying Signature...")
+        public_key.verify(
+            signature,
+            message.encode('utf-8'),
+            padding.PSS(
+                mgf=padding.MGF1(hashes.SHA256()),
+                salt_length=padding.PSS.MAX_LENGTH
+            ),
+            hashes.SHA256()
+            
+        )
+        print("Signature is valid. The message is authentic.")
+        return True
+    except Exception as e:
+        print(f"Signature verification failed. The message is not authentic")
+        return False
+    
+def sign_review(review, private_key_path):
+    """Sign a review with a private key.
+
+    Args:
+        review: Review to be signed.
+        private_key_path (str): Path to the private key file.
+
+    Sign the input 'review' using the private key located at 'private_key_path'.
+
+    Returns:
+        dict: Signed review.
+    """
+    print(f"Reading key from {private_key_path}...")
+    with open(private_key_path, "rb") as key_file:
+        private_key = serialization.load_pem_private_key(
+            key_file.read(),
+            password=None,
+            backend=default_backend()
+        )
+    
+    # Convert the JSON dict to str
+    jsondata = json.dumps(review)
+
+    timestamp_now = datetime.now()
+    review["timestamp"] = timestamp_now.isoformat()
+    signature_bytes = private_key.sign(
+        jsondata.encode('utf-8'),
+        padding.PSS(
+            mgf=padding.MGF1(hashes.SHA256()),
+            salt_length=padding.PSS.MAX_LENGTH
+        ),
+        hashes.SHA256()
+        )
+
+    signature = base64.b64encode(signature_bytes).decode('utf-8')
+    
+    review["signature"] = signature
+
+
+    return review
+
+rev = {
+    "review": 10,
+    "restaurant": "Smith's Bistro"
+}
+
+new_rev = sign_review(rev, "keys/users/user1/private_key.pem")
+print(new_rev)
+print(verify_review(new_rev, "keys/users/user1/public_key.pem"))

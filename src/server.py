@@ -1,5 +1,7 @@
+import json
 from flask import Flask, jsonify, request, session
 from init_db import Document, User, Session
+from security_library.algos import verify_review
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key_here'
@@ -53,13 +55,25 @@ def review():
     data = request.get_json()
     if not data or 'restaurant' not in data or 'review' not in data:
         return jsonify({'message': 'Invalid request. Provide restaurant: name and review: value in JSON.'}), 400
-    
+
     logged_in_user = session.get('logged_in_user')
+
     if logged_in_user:
+
+        user_public_key = db_session.query(User).filter_by(id=logged_in_user).first().public_key
+        print(user_public_key)
+        print("HDWAUWWWWWWWWWWWWWWWWWWWWWWWWWWW")
+        review = data.get('review')
+        if(not verify_review(review, user_public_key)):
+            return jsonify({'message': 'Review is not authentic.'}), 401
+
         documents = db_session.query(Document).filter_by(user_id=logged_in_user).all()
         for doc in documents:
-            rest_info = doc.protected_document['restaurant_info']
-            rest_name = rest_info['restaurant']
+            restaurant_json = json.loads(doc.protected_document)
+            
+            rest_name = restaurant_json['restaurantInfo']['restaurant']
+            print(f"The restaurant name is: {rest_name}")
+    
             if rest_name == data.get('restaurant'):
                 doc.review = data.get('review')
                 db_session.commit()
