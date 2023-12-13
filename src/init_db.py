@@ -82,7 +82,7 @@ def populate():
     session.add(jane_doe)
 
     # Get the existing documents and associate them with the new user
-    john_documents = session.query(Document).filter_by(user=john_doe).all()
+    john_documents = session.query(Document).filter_by(user=user1).all()
 
     for doc in john_documents:
         new_doc = Document(
