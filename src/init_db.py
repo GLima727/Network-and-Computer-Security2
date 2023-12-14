@@ -3,44 +3,10 @@ from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Float
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy import create_engine, MetaData
+from sqlalchemy.ext.declarative import declarative_base
+from .accounts.models import User, Document
 
-db_username = 'postgres'
-db_password = '123'
-db_host = 'localhost'
-db_name = 'postgres'
-
-# Construct the PostgreSQL connection string
-postgres_url = f'postgresql+psycopg2://{db_username}:{db_password}@{db_host}/{db_name}'
-engine = create_engine(postgres_url, echo=True)
-
-Base = declarative_base()
-Session = sessionmaker(bind=engine)
-session = Session()
-
-
-class User(Base):
-    __tablename__ = 'users_info'
-
-    id = Column(Integer, primary_key=True)
-    username = Column(String)
-    password = Column(String)
-    public_key = Column(String)
-    documents = relationship('Document', backref='user')  # One-to-many relationship with Document
-
-class Document(Base):
-    __tablename__ = 'documents_info'
-
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey('users_info.id'))  # Foreign key referencing the users_info table
-    document_name = Column(String)
-    protected_document = Column(Text)
-    public_key = Column(String)
-    review = Column(Integer, nullable=True)
-
-Base.metadata.create_all(engine)
-
-def populate():
-
+def populate(session):
     user1 = User(
         username='User1',
         password='123',
@@ -48,17 +14,17 @@ def populate():
     )
     session.add(user1)
 
-    with open('intro/outputs/document1_user1_protected.json', 'r') as file:
+    with open('/intro/outputs/document1_user1_protected.json', 'r') as file:
         document1json = json.load(file)
 
     document1 = Document(
         document_name='Document 1',
-        protected_document= json.dumps(document1json),
+        protected_document=json.dumps(document1json),
         user=user1
     )
     session.add(document1)
 
-    with open('intro/outputs/document2_user1_protected.json', 'r') as file:
+    with open('/intro/outputs/document2_user1_protected.json', 'r') as file:
         document2json = json.load(file)
 
     document2 = Document(
@@ -72,4 +38,22 @@ def populate():
     session.commit()
 
 if __name__ == "__main__":
-    populate()
+
+    Base = declarative_base()
+
+    db_username = 'postgres'
+    db_password = '123'
+    db_host = 'localhost'
+    db_name = 'postgres'
+
+    # Construct the PostgreSQL connection string
+    postgres_url = f'postgresql+psycopg2://{db_username}:{db_password}@{db_host}/{db_name}'
+    engine = create_engine(postgres_url, echo=True)
+
+    Base.metadata.create_all(engine)
+
+    Session = sessionmaker(bind=engine)
+    session = Session()
+
+    # Populate the database
+    populate(session)

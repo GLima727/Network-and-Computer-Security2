@@ -1,6 +1,7 @@
 import json
 from flask import jsonify, request, session
-from ..init_db import Document, User, Session
+from .models import Document, User
+from init_db import Session
 from ..security_library.algos import verify_review
 
 db_session = Session()
