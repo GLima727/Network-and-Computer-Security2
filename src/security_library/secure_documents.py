@@ -1,8 +1,8 @@
 import json
+import copy
 
 from datetime import datetime
 from algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, check_security
-from exceptions.chefLock_exceptions import UnprotectedDocumentException
 
 def readJSONFromFile(file_path):
     """Reads JSON data from a file.
@@ -53,23 +53,11 @@ def protect(file_path, private_key_path, public_key_path, output_file_path):
     """
     try:
         json_object = readJSONFromFile(file_path)
-        mealVoucher = json_object.get("restaurantInfo", {}).get("mealVoucher")
         
-        if mealVoucher is not None:
-            encrypted_mealvoucher = encrypt_with_public_key(mealVoucher, public_key_path)
-            #convert the cipher to hexadecimal in order to be JSON-serializable
-            json_object["restaurantInfo"]["mealVoucher"] = encrypted_mealvoucher.hex()
-
-        # Add timestamp to the doc -> freshness
-        json_object["timestamp"] = datetime.now().isoformat()
-
-        # Generate and add digital signature to the doc -> authenticity
-        signature = generate_signature(json.dumps(json_object), private_key_path)
-
-        json_object["signature"] = signature
+        obj = protect_json(json_object,private_key_path,public_key_path)
 
         # Write JSON object with security to the document
-        writeJSONToFile(output_file_path, json_object)
+        writeJSONToFile(output_file_path, obj)
 
         print(f"The document {file_path} is protected!")
 
@@ -89,26 +77,16 @@ def check(file_path, key_path):
     try:
         json_object = readJSONFromFile(file_path)
 
-        if "signature" not in json_object or "timestamp" not in json_object:
-            raise UnprotectedDocumentException()
+        result = check_json(json_object,key_path)
 
-        # Store received hmac from document if exists
-        signature_received = json_object["signature"]
-
-        # Remove hmac from object
-        json_object.pop("signature")
-
-        # Verify if document is protected
-        check_security(signature_received, json_object, key_path)
-
-        print("Document is protected!")
+        print("Document is protected!") if result else print("Document is not protected!")
     
     except Exception as e:
             print(e)
             return
     
 
-def unprotect(file_path, key_path, output_file_path):
+def unprotect(file_path, private_key_path, output_file_path):
     """Removes protection from a JSON document by decrypting and removing security details.
 
     :param file_path: Path to the input protected JSON file.
@@ -121,19 +99,10 @@ def unprotect(file_path, key_path, output_file_path):
     try:
         json_object = readJSONFromFile(file_path)
 
-        mealVoucher = json_object.get("restaurantInfo", {}).get("mealVoucher")
-        
-        if mealVoucher is not None:
-            decrypted_mealvoucher = decrypt_with_private_key(mealVoucher, key_path)
-            json_object["restaurantInfo"]["mealVoucher"] = decrypted_mealvoucher
-
-        #Remove timestamp and hmac
-        if "signature" and "timestamp" in json_object:
-            json_object.pop("signature")
-            json_object.pop("timestamp")
+        obj = unprotect_json(json_object,private_key_path)
         
         # Write JSON object without security to the document
-        writeJSONToFile(output_file_path, json_object)
+        writeJSONToFile(output_file_path, obj)
         
         print(f"The document {file_path} is not protected!")
     
@@ -141,6 +110,95 @@ def unprotect(file_path, key_path, output_file_path):
         print(e)
         return
         
+def help():
+    """Displays help information for using ChefLock."""
+    print(f"Help for ChefLock:")
+    print(f"ChefLock help - Print this help message")
+    print(f"ChefLock protect (input-file) (key) (output-file) ... - Protect the input file")
+    print(f"ChefLock check (input-file) (key) - Check the input file for protection")
+    print(f"ChefLock unprotect (input-file) (key) (output-file) ... - Unprotect the input file")
+
+
+def protect_json(json_object, private_key_path, public_key_path):
+    """Protects a JSON object by encrypting and adding a digital signature.
+
+    :param json_objcet: Object to protect.
+    :type file_path: JSON object
+    :param private_key_path: Path to the private key file.
+    :type private_key_path: str
+    :param public_key_path: Path to the public key file.
+    :type public_key_path: str
+    """
+    try:
+        obj = copy.deepcopy(json_object)
+        mealVoucher = obj.get("restaurantInfo", {}).get("mealVoucher")
+        
+        if mealVoucher is not None:
+            encrypted_mealvoucher = encrypt_with_public_key(mealVoucher, public_key_path)
+            #convert the cipher to hexadecimal in order to be JSON-serializable
+            obj["restaurantInfo"]["mealVoucher"] = encrypted_mealvoucher.hex()
+
+        # Add timestamp --> freshness
+        obj["timestamp"] = datetime.now().isoformat()
+
+        # Generate and add digital signature --> authenticity
+        signature = generate_signature(json.dumps(obj), private_key_path)
+        obj["signature"] = signature
+
+        return obj
+
+    except Exception as e:
+        print(e)
+        return
+
+
+def check_json(json_object, key_path):
+    """Checks the integrity and authenticity of a protected JSON object.
+
+    :param file_path: Path to the input JSON file.
+    :type file_path: str
+    :param key_path: Path to the key file for verification.
+    :type key_path: str
+    """
+    
+    obj = copy.deepcopy(json_object)
+    if "signature" not in obj or "timestamp" not in obj:
+        return False
+
+    # Store received hmac from document if exists
+    signature_received = obj["signature"]
+
+    # Remove hmac from object
+    obj.pop("signature")
+
+    # Verify if document is protected
+    return check_security(signature_received, obj, key_path)
+
+
+def unprotect_json(json_object, private_key_path):
+    """Removes protection from a JSON object by decrypting and removing security details.
+
+    :param json_objcet: Object to protect.
+    :type file_path: JSON object
+    :param private_key_path: Path to the key file for decryption.
+    :type private_key_path: str
+    """
+    obj = copy.deepcopy(json_object)
+
+    mealVoucher = obj.get("restaurantInfo", {}).get("mealVoucher")
+    
+    if mealVoucher is not None:
+        decrypted_mealvoucher = decrypt_with_private_key(mealVoucher, private_key_path)
+        obj["restaurantInfo"]["mealVoucher"] = decrypted_mealvoucher
+
+    #Remove timestamp and hmac
+    if "signature" and "timestamp" in obj:
+        obj.pop("signature")
+        obj.pop("timestamp")
+    
+    return obj
+    
+    
 def help():
     """Displays help information for using ChefLock."""
     print(f"Help for ChefLock:")
