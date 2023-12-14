@@ -7,11 +7,10 @@ app = create_app(os.getenv("CONFIG_MODE"))
 # ----------------------------------------------- #
 
 # Applications Routes
-from .accounts import urls
+from .restaurants import urls
 
 # ----------------------------------------------- #
 app.secret_key = 'your_secret_key_here' #TODO-GERAR ISTO PARA SER RANDOM EM TODAS AS VMS
-
 
 
 if __name__ == "__main__":

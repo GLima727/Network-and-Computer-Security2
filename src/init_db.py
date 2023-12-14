@@ -4,33 +4,33 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy import create_engine, MetaData
 from sqlalchemy.ext.declarative import declarative_base
-from .accounts.models import User, Document
+from restaurants.models import User, Document
 
 def populate(session):
     user1 = User(
         username='User1',
         password='123',
-        public_key='/keys/users/user1/public_key.pem',
+        public_key='keys/users/user1/public_key.pem',
     )
     session.add(user1)
 
-    with open('/intro/outputs/document1_user1_protected.json', 'r') as file:
+    with open('intro/outputs/document1_user1_protected.json', 'r') as file:
         document1json = json.load(file)
 
     document1 = Document(
-        document_name='Document 1',
+        restaurant_name="Smith's Bistro",
         protected_document=json.dumps(document1json),
         user=user1
     )
     session.add(document1)
 
-    with open('/intro/outputs/document2_user1_protected.json', 'r') as file:
+    with open('intro/outputs/document2_user1_protected.json', 'r') as file:
         document2json = json.load(file)
 
     document2 = Document(
-        document_name='Document 2',
+        restaurant_name="El Pueblo",
         protected_document=json.dumps(document2json),
-        public_key='/keys/users/user1/public_key.pem',
+        public_key='keys/users/user1/public_key.pem', # aqui nao devia ser public key do restaurante
         user=user1
     )
     session.add(document2)
@@ -50,7 +50,7 @@ if __name__ == "__main__":
     postgres_url = f'postgresql+psycopg2://{db_username}:{db_password}@{db_host}/{db_name}'
     engine = create_engine(postgres_url, echo=True)
 
-    Base.metadata.create_all(engine)
+    Base.metada.create_all(engine)
 
     Session = sessionmaker(bind=engine)
     session = Session()
