@@ -89,6 +89,39 @@ def generate_signature(file_data, private_key_path):
     print(f"Generated Signature: {signature}")
     return signature
 
+def verify_signature(signature_base64, json_object, public_key):
+    """Verify the signature authenticity of a JSON object.
+
+    Args:
+        signature_base64 (str): Base64 encoded signature to be verified.
+        json_object (dict): JSON object to be checked.
+        public_key_path (str): Path to the public key file.
+
+    Verifies the authenticity of the signature using the public key located at 'public_key_path'.
+
+    Return (boolean): True if the signature is authentic.
+    """
+    
+    signature = base64.b64decode(signature_base64)
+    message = json.dumps(json_object)
+
+    try:
+        print("Verifying Signature...")
+        public_key.verify(
+            signature,
+            message.encode('utf-8'),
+            padding.PSS(
+                mgf=padding.MGF1(hashes.SHA256()),
+                salt_length=padding.PSS.MAX_LENGTH
+            ),
+            hashes.SHA256()
+        )
+        print("Signature is valid. The message is authentic.")
+        return True
+    except Exception as e:
+        print(f"Signature verification failed. The message is not authentic")
+        return False
+
 def check_security(signature_base64, json_object, public_key_path):
     """Verify the security of a JSON object including freshness and signature authenticity.
 
@@ -120,29 +153,8 @@ def check_security(signature_base64, json_object, public_key_path):
         return False
     else:
         print("Freshness was successfully verified")
-        
-
-    signature = base64.b64decode(signature_base64)
-
-    message = json.dumps(json_object)
     
-    try:
-        print("Verifying Signature...")
-        public_key.verify(
-            signature,
-            message.encode('utf-8'),
-            padding.PSS(
-                mgf=padding.MGF1(hashes.SHA256()),
-                salt_length=padding.PSS.MAX_LENGTH
-            ),
-            hashes.SHA256()
-        )
-        print("Signature is valid. The message is authentic.")
-        return True
-    except Exception as e:
-        print(f"Signature verification failed. The message is not authentic")
-        return False
-
+    return verify_signature(signature_base64, json_object, public_key)
         
 
 def encrypt_with_public_key(data, public_key_path):

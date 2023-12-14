@@ -6,8 +6,10 @@ import connection_interface
 from PyInquirer import prompt
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
+from src.security_library.algos import generate_signature
 
 restaurants = []
+who = ""
 
 class ReviewValidator(Validator):
     def validate(self, number):
@@ -52,6 +54,9 @@ def login():
 
     if status_code == 200:
         print("Welcome, {}".format(answers["username"]))
+        global who 
+        who = answers["username"].lower()
+        print(who)
 
     return status_code
     
@@ -128,8 +133,11 @@ def review_restaurant():
     },
     ]
     answers = prompt(questions, style=custom_style_2)
-
-    status_code = connection_interface.review(answers["restaurant"],answers["review"])
+    obj = {"restaurant": answers["restaurant"],"review": answers["review"]}
+    key = '../keys/{who}/private_key.pem'.format(who)
+    signature = generate_signature(json.dumps(obj),key)
+    obj["signature"] = signature
+    status_code = connection_interface.review(obj)
     if (status_code == 200):
         print("Review submitted")
     else:

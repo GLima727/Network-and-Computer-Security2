@@ -1,0 +1,25 @@
+from flask import Blueprint
+from .controllers import (
+    login_controller,
+    documents_controller,
+    review_controller,
+    users_controller
+)
+from ..app import app
+
+# Define URL routes
+@app.route('/login', methods=['POST'])
+def login():
+    return login_controller()
+
+@app.route('/documents')
+def documents():
+    return documents_controller()
+
+@app.route('/review', methods=['POST'])
+def review():
+    return review_controller()
+
+@app.route('/users')
+def users():
+    return users_controller()
