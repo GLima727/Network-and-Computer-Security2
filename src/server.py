@@ -46,7 +46,7 @@ def documents():
             }
             document_list.append(document_info)
 
-        return jsonify(document_list)
+        return jsonify(document_list), 200
     else:
         return jsonify({"error": "User not logged."}), 404
     
@@ -83,6 +83,22 @@ def review():
     
     return jsonify({'message': 'User not logged in.'}), 404          
                 
+@app.get('/users')
+def users():
+    logged_in_user = session.get('logged_in_user')
+
+    if logged_in_user:
+        users = db_session.query(User).all()
+        users_list = []
+        for user in users:
+            user_name = {
+                "User Name": user.username
+            }
+            users_list.append(user_name)
+
+        return jsonify(users_list), 200
+    else:
+        return jsonify({"error": "User not logged."}), 404
 
 if __name__ == '__main__':
-    app.run(debug=True, host='localhost', port=8000)
+    app.run(debug=True, host='192.168.0.10', port=8000)

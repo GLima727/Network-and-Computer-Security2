@@ -14,3 +14,14 @@ def vouchers():
     response = s.get(link + '/documents', headers=headers)
     return response.json()
 
+def review(restaurant, review):
+    data = {"restaurant": restaurant, "review" : review}
+    response = s.post(link + "/review", json=data)
+    return response.status_code
+
+def listUsers():
+    headers = {'Accept': 'application/json'}
+    response = s.get(link + '/users', headers=headers)
+    return response.json()
+
+
