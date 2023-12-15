@@ -1,12 +1,11 @@
 from __future__ import print_function, unicode_literals
-#from security_library.secure_documents import *
 import json
 import connection_interface
 
 from PyInquirer import prompt
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
-from src.security_library.algos import generate_signature
+from security_library.algos import generate_signature
 
 restaurants = []
 who = ""
@@ -133,11 +132,15 @@ def review_restaurant():
     },
     ]
     answers = prompt(questions, style=custom_style_2)
+
     obj = {"restaurant": answers["restaurant"],"review": answers["review"]}
-    key = '../keys/{who}/private_key.pem'.format(who)
+
+    key = '/home/bino/Desktop/Proj/t18-tiago-manuel-guilherme/src/keys/users/user1/private_key.pem'
     signature = generate_signature(json.dumps(obj),key)
     obj["signature"] = signature
-    status_code = connection_interface.review(obj)
+
+    status_code = connection_interface.review(obj["restaurant"], obj["review"], obj['signature'])
+    
     if (status_code == 200):
         print("Review submitted")
     else:

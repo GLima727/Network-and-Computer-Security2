@@ -14,8 +14,8 @@ def vouchers():
     response = s.get(link + '/documents', headers=headers)
     return response.json()
 
-def review(restaurant, review):
-    data = {"restaurant": restaurant, "review" : review}
+def review(restaurant, review, signature):
+    data = {"restaurant": restaurant, "review" : review, "signature" : signature}
     response = s.post(link + "/review", json=data)
     return response.status_code
 
