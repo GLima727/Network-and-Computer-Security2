@@ -2,8 +2,14 @@ import json
 from flask import jsonify, request, session
 
 from src.security_library.algos import verify_signature
-from .models import Document, User
-from init_db import Session
+from ..init_db import Document, User, Base, Session
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Float, Text, Table
+from sqlalchemy.orm import sessionmaker, relationship
+from sqlalchemy.ext.declarative import declarative_base
+
+#Base = declarative_base()
+
+
 
 db_session = Session()
 
@@ -24,6 +30,7 @@ def login_controller():
         return jsonify({'message': 'Login failed! Invalid credentials.'}), 401
 
 def documents_controller():
+
     logged_in_user = session.get('logged_in_user')
 
     if logged_in_user:
@@ -31,7 +38,7 @@ def documents_controller():
         document_list = []
         for doc in documents:
             document_info = {
-                "Document Name": doc.document_name,
+                "Restaurant Name": doc.restaurant_name,
                 "Text": doc.protected_document
             }
             document_list.append(document_info)
@@ -41,28 +48,43 @@ def documents_controller():
         return jsonify({"error": "User not logged."}), 404
 
 def review_controller():
+
+    db_username = 'postgres'
+    db_password = '123'
+    db_host = 'localhost'
+    db_name = 'postgres'
+
+    # # Construct the PostgreSQL connection string
+    postgres_url = f'postgresql+psycopg2://{db_username}:{db_password}@{db_host}/{db_name}'
+    engine = create_engine(postgres_url, echo=True)
+    Base.metadata.create_all(engine)
+    db_session = Session()
+
     data = request.get_json()
     if not data or 'restaurant' not in data or 'review' not in data or 'signature' not in data:
         return jsonify({'message': 'Invalid request. Provide restaurant: name and review: value in JSON.'}), 400
 
     logged_in_user = session.get('logged_in_user')
 
-    if logged_in_user:        
+    if logged_in_user:
+        obj = {"restaurant" : data.get('restaurant'), "review" : data.get('review')}
         signature = data.get("signature")
         review = data.get('review')
         user_public_key = db_session.query(User).filter_by(id=logged_in_user).first().public_key
 
-        if not verify_signature(signature,review, user_public_key):
+        if not verify_signature(signature, obj, user_public_key):
           return jsonify({'message': 'Review is not authentic.'}), 401
 
-        doc = db_session.query(Document).filter_by(user_id=logged_in_user, restaurant_name=data.get('restaurant')).all()
+        doc = db_session.query(Document).filter(Document.user_id==logged_in_user).filter(Document.restaurant_name==data.get('restaurant'))
         if doc:
             doc.review = review
+            print(doc.review)
+
             db_session.commit()
             return jsonify({'message': 'Review added successfully.'}), 200
-            
+
         return jsonify({'message': 'Restaurant not found.'}), 404 
-    
+
     return jsonify({'message': 'User not logged in.'}), 404
 
 def users_controller():

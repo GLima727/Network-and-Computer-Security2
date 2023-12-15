@@ -89,7 +89,7 @@ def generate_signature(file_data, private_key_path):
     print(f"Generated Signature: {signature}")
     return signature
 
-def verify_signature(signature_base64, json_object, public_key):
+def verify_signature(signature_base64, json_object, public_key_path):
     """Verify the signature authenticity of a JSON object.
 
     Args:
@@ -101,7 +101,14 @@ def verify_signature(signature_base64, json_object, public_key):
 
     Return (boolean): True if the signature is authentic.
     """
-    
+
+    print(f"Reading key from {public_key_path}...")
+    with open(public_key_path, "rb") as key_file:
+        public_key = serialization.load_pem_public_key(
+            key_file.read(),
+            backend=default_backend()
+        )
+
     signature = base64.b64decode(signature_base64)
     message = json.dumps(json_object)
 
@@ -154,7 +161,7 @@ def check_security(signature_base64, json_object, public_key_path):
     else:
         print("Freshness was successfully verified")
     
-    return verify_signature(signature_base64, json_object, public_key)
+    return verify_signature(signature_base64, json_object, public_key_path)
         
 
 def encrypt_with_public_key(data, public_key_path):

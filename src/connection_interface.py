@@ -1,6 +1,6 @@
 import requests
 
-link = "http://192.168.0.10:8000"
+link = "http://127.0.0.2:5008"
 
 s = requests.Session()
 

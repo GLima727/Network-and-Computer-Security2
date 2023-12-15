@@ -135,7 +135,9 @@ def review_restaurant():
 
     obj = {"restaurant": answers["restaurant"],"review": answers["review"]}
 
-    key = '/home/bino/Desktop/Proj/t18-tiago-manuel-guilherme/src/keys/users/user1/private_key.pem'
+    #key = '/home/bino/Desktop/Proj/t18-tiago-manuel-guilherme/src/keys/users/user1/private_key.pem'
+    key = 'keys/users/user1/private_key.pem'
+
     signature = generate_signature(json.dumps(obj),key)
     obj["signature"] = signature
 
