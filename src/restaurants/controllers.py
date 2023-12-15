@@ -75,10 +75,9 @@ def review_controller():
         if not verify_signature(signature, obj, user_public_key):
           return jsonify({'message': 'Review is not authentic.'}), 401
 
-        doc = db_session.query(Document).filter(Document.user_id==logged_in_user).filter(Document.restaurant_name==data.get('restaurant'))
+        doc = db_session.query(Document).filter_by(user_id=logged_in_user, restaurant_name=data.get('restaurant')).first()
         if doc:
             doc.review = review
-            print(doc.review)
 
             db_session.commit()
             return jsonify({'message': 'Review added successfully.'}), 200
