@@ -19,6 +19,11 @@ def review(restaurant, reviewStar, reviewText,signature):
     response = s.post(link + "/review", json=data)
     return response.json()
 
+def listReviews(restaurant):
+    data = {"restaurant": restaurant}
+    response = s.get(link + "/reviews", json=data)
+    return response.json()
+
 def listUsers():
     headers = {'Accept': 'application/json'}
     response = s.get(link + '/users', headers=headers)

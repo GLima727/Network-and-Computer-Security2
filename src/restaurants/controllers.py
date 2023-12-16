@@ -9,8 +9,6 @@ from sqlalchemy.ext.declarative import declarative_base
 
 #Base = declarative_base()
 
-
-
 db_session = Session()
 
 def login_controller():
@@ -75,6 +73,19 @@ def review_controller():
         return jsonify({'message': 'Restaurant not found.'}), 404 
 
     return jsonify({'message': 'User not logged in.'}), 404
+
+def reviews_controller():
+    data = request.get_json()
+    if not data or 'restaurant' not in data:
+        return jsonify({'message': 'Invalid request. Provide restaurant: name in JSON.'}), 400
+
+    logged_in_user = session.get('logged_in_user')
+    if not logged_in_user:
+        return jsonify({"error": "User not logged."}), 404
+    
+    docs = db_session.query(Document).filter_by(restaurant_name=data.get('restaurant')).all()
+    reviews = [{'Star': doc.review_star, 'Description': doc.review_text} for doc in docs if doc.review_star and doc.review_text]
+    return jsonify(reviews) , 200
 
 def users_controller():
     logged_in_user = session.get('logged_in_user')

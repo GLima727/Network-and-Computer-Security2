@@ -3,6 +3,7 @@ from .controllers import (
     login_controller,
     documents_controller,
     review_controller,
+    reviews_controller,
     users_controller,
     voucher_controller
 )
@@ -20,6 +21,10 @@ def documents():
 @app.route('/review', methods=['POST'])
 def review():
     return review_controller()
+
+@app.route('/reviews', methods=['GET'])
+def reviews():
+    return reviews_controller()
 
 @app.route('/users')
 def users():
