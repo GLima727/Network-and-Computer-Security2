@@ -2,7 +2,7 @@ from __future__ import print_function, unicode_literals
 import json
 import connection_interface
 
-from PyInquirer import prompt
+from PyInquirer import prompt, Separator
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
 from security_library.algos import generate_signature
@@ -96,8 +96,10 @@ def options():
         'message': 'What do you want to do',
         'choices' : [
             'View Restaurants',
-            'View vouchers',
-            'Review restaurant',
+            'Review Restaurant',
+            'View Reviews',
+            Separator(),
+            'View Vouchers',
             'Transfer Voucher',
             'Use Voucher',
             'Exit'
@@ -114,7 +116,7 @@ def options():
         return 1
         
 
-    elif answers["option"] == 'View vouchers':
+    elif answers["option"] == 'View Vouchers':
         vouchers = get_vouchers()
         print()
         for voucher in vouchers:
@@ -124,7 +126,7 @@ def options():
         print()
         return 1
     
-    elif answers["option"] == 'Review restaurant':
+    elif answers["option"] == 'Review Restaurant':
         review_restaurant()
         return 1
     
@@ -216,8 +218,10 @@ def use_voucher():
 
 
 if __name__ == "__main__":
+    
     result = login()
-
+    while result == 401:
+        result = login()
     if result == 200:
         get_restaurants()
         answer = options()
