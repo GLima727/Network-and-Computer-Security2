@@ -1,27 +1,32 @@
 import requests
 
-link = "http://127.0.0.2:5008"
+link = "http://192.168.0.10:8000"
 
 s = requests.Session()
 
 def login(username, password):
     data = {"usr": username, "pswd" : password}
     response = s.post(link + "/login", json=data)
-    return response.status_code
+    return response
 
 def vouchers():
     headers = {'Accept': 'application/json'}
     response = s.get(link + '/documents', headers=headers)
     return response.json()
 
-def review(restaurant, review, signature):
-    data = {"restaurant": restaurant, "review" : review, "signature" : signature}
+def review(restaurant, reviewStar, reviewText,signature):
+    data = {"restaurant": restaurant, "reviewStar" : reviewStar, "reviewText" : reviewText, "signature" : signature}
     response = s.post(link + "/review", json=data)
-    return response.status_code
+    return response.json()
 
 def listUsers():
     headers = {'Accept': 'application/json'}
     response = s.get(link + '/users', headers=headers)
+    return response.json()
+
+def use_voucher(restaurant):
+    data = {"restaurant" : restaurant}
+    response = s.delete(link + '/voucher', json=data)
     return response.json()
 
 

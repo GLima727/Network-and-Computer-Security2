@@ -3,7 +3,8 @@ from .controllers import (
     login_controller,
     documents_controller,
     review_controller,
-    users_controller
+    users_controller,
+    voucher_controller
 )
 from ..app import app
 
@@ -23,3 +24,7 @@ def review():
 @app.route('/users')
 def users():
     return users_controller()
+
+@app.route('/voucher', methods=['DELETE'])
+def voucher():
+    return voucher_controller()

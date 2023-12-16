@@ -1,3 +1,5 @@
-pip install Flask==3.0.0
-pip install Flask_Sqlalchemy
-pip install Flask_Migrate
+Flask==3.0.0
+Flask_Sqlalchemy
+Flask_Migrate
+prompt_toolkit==1.0.14
+PyInquirer

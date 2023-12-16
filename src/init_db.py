@@ -28,7 +28,8 @@ class Document(Base):
     restaurant_name = Column(String)
     protected_document = Column(Text)
     restaurant_public_key = Column(String)
-    review = Column(Integer, nullable=True)
+    review_star = Column(Integer, nullable=True)
+    review_text = Column(String, nullable=True)
 
 db_username = 'postgres'
 db_password = '123'

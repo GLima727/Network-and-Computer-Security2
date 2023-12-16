@@ -6,8 +6,10 @@ from PyInquirer import prompt
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
 from security_library.algos import generate_signature
+from security_library.secure_documents import unprotect_json
 
 restaurants = []
+global who
 who = ""
 
 class ReviewValidator(Validator):
@@ -19,9 +21,9 @@ class ReviewValidator(Validator):
                 message='Please enter an integer',
                 cursor_position=len(number.text))  # Move cursor to end
         
-        if not (0 <= int(number.text) <= 10):
+        if not (1 <= int(number.text) <= 5):
                 raise ValidationError(
-                message='Please enter an integer between 0 and 10',
+                message='Please enter an integer between 1 and 5',
                 cursor_position=len(number.text))  
        
 
@@ -31,6 +33,33 @@ def list_users(answers):
     for user in users:
         user_list += [user["User Name"] ,]
     return user_list
+
+def get_restaurants():
+    json_object = connection_interface.vouchers()
+    if json_object is not None:
+        for obj in json_object:
+            global restaurants
+            if obj["Restaurant Name"] is not None and obj["Restaurant Name"] not in restaurants:
+                restaurants += [obj["Restaurant Name"] ,]
+
+def get_vouchers():
+    json_object = connection_interface.vouchers()
+
+    vouchers = []
+    if json_object is not None:
+        for obj in json_object:
+            voucher = []
+            if obj["Text"] is not None:
+                obj = json.loads(obj["Text"])
+                if "restaurantInfo" in obj and "mealVoucher" in obj["restaurantInfo"]:
+                    voucher += [obj["restaurantInfo"]["restaurant"] + ":" ,]
+
+                    key = f'keys/users/{who}/private_key.pem'
+                    unprotected_data = unprotect_json(obj, key)
+                    voucher += [unprotected_data["restaurantInfo"]["mealVoucher"]["code"] + ": " + unprotected_data["restaurantInfo"]["mealVoucher"]["description"] ,]
+
+                vouchers += [voucher ,]
+        return vouchers
 
 def login():
     questions = [
@@ -49,15 +78,15 @@ def login():
     answers = prompt(questions, style=custom_style_2)
 
     print("Logging in ...")
-    status_code = connection_interface.login(answers["username"], answers["password"])
+    response = connection_interface.login(answers["username"], answers["password"])
 
-    if status_code == 200:
+    if response.status_code == 200:
         print("Welcome, {}".format(answers["username"]))
         global who 
         who = answers["username"].lower()
-        print(who)
-
-    return status_code
+    else:
+        print(response.json()["message"])
+    return response.status_code
     
 def options():
     questions = [
@@ -78,41 +107,35 @@ def options():
     answers = prompt(questions, style=custom_style_2)
 
     if answers["option"] == 'View Restaurants':
-        json_object = connection_interface.vouchers()
-        data = ""
-        for obj in json_object:
-            obj = json.loads(obj["Text"])
-            data += obj["restaurantInfo"]["restaurant"]
-            data += '\n'
-            global restaurants
-            if (obj["restaurantInfo"]["restaurant"] not in restaurants):
-                restaurants += [obj["restaurantInfo"]["restaurant"] ,]
-        print(data)
+        global restaurants
+        for restaurant in restaurants:
+            print(restaurant)
+        print()
         return 1
         
 
     elif answers["option"] == 'View vouchers':
-        json_object = connection_interface.vouchers()
-
-        data = ""
-        for obj in json_object:
-            #TO DO: ver se está vazio
-            obj = json.loads(obj["Text"])
-            data += '\n'
-            #TO DO: desencriptar
-            data += obj["restaurantInfo"]["restaurant"] + ":"
-            if ("mealVoucher" in obj["restaurantInfo"]):
-                data += obj["restaurantInfo"]["mealVoucher"]
-            data += '\n'
-        print(data)
+        vouchers = get_vouchers()
+        print()
+        for voucher in vouchers:
+            print(voucher[0])
+            print(voucher[1])
+            print()
+        print()
         return 1
     
     elif answers["option"] == 'Review restaurant':
         review_restaurant()
         return 1
+    
     elif answers["option"] == 'Transfer Voucher':
         transfer_voucher()
         return 1
+    
+    elif answers["option"] == 'Use Voucher':
+        use_voucher()
+        return 1
+    
     elif answers["option"] == 'Exit':
         return -1
 
@@ -126,27 +149,30 @@ def review_restaurant():
     }, 
     {
         'type': 'input',
-        'name': 'review',
-        'message': 'Insert the review number (From 0 to 10)',
+        'name': 'reviewStar',
+        'message': 'Insert the review star (From 1 to 5)',
         'validate': ReviewValidator
     },
+    {
+        'type': 'input',
+        'name': 'reviewText',
+        'message': 'Insert the review description',
+    }
     ]
     answers = prompt(questions, style=custom_style_2)
 
-    obj = {"restaurant": answers["restaurant"],"review": answers["review"]}
+    obj = {"restaurant": answers["restaurant"],"reviewStar": answers["reviewStar"], "reviewText" : answers["reviewText"]}
 
     #key = '/home/bino/Desktop/Proj/t18-tiago-manuel-guilherme/src/keys/users/user1/private_key.pem'
-    key = 'keys/users/user1/private_key.pem'
+    key = f'keys/users/{who}/private_key.pem'
 
     signature = generate_signature(json.dumps(obj),key)
     obj["signature"] = signature
 
-    status_code = connection_interface.review(obj["restaurant"], obj["review"], obj['signature'])
+    response = connection_interface.review(obj["restaurant"], obj["reviewStar"], obj["reviewText"],obj['signature'])
     
-    if (status_code == 200):
-        print("Review submitted")
-    else:
-        print("Error when submitting the review")
+    print(response["message"])
+    print()
 
 def transfer_voucher():
     questions = [
@@ -162,16 +188,39 @@ def transfer_voucher():
 
     print(answers["User"])
 
+def use_voucher():
+    vouchers = get_vouchers()
+    choice = []
+    restaurant_names = []
+    for voucher in vouchers:
+        restaurant_names += [voucher[0] ,]
+        choice += [''.join(voucher) ,]
+
+    questions = [
+        {
+            'type': 'list',
+            'name': 'usedVoucher',
+            'message': 'Choose the Voucher you want to redeem',
+            'choices' : choice,
+        },
+        ]
+    
+    answers = prompt(questions, style=custom_style_2)
+
+    for restaurant in restaurant_names:
+        if restaurant in answers["usedVoucher"]:
+            restaurant = restaurant[:-1]
+            response = connection_interface.use_voucher(restaurant)
+            print(response["message"])
+            print()
+
 
 if __name__ == "__main__":
     result = login()
 
     if result == 200:
+        get_restaurants()
         answer = options()
         while (answer == 1):
             input("Press Enter to continue")
             answer = options()
-    elif result == 401:
-        print("Wrong credentials")
-    else:
-        print("Problem with the Server")

@@ -208,6 +208,7 @@ def decrypt_with_private_key(ciphertext, private_key_path):
     Returns:
         dict: Decrypted JSON object.
     """
+    
     print(f"Reading key from {private_key_path}...")
     with open(private_key_path, "rb") as key_file:
         private_key = serialization.load_pem_private_key(
