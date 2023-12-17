@@ -109,11 +109,14 @@ Now we´re going to alter the `pg_hba.conf` file as follows.
 In the **IPv4 local connections**, change the line to allow connections from the hosts you want to connect to Postgres.
 
 `host    all           all           192.168.0.10/24          md5`
+
+
 `host    all           all           192.168.0.100/24          md5`
 
 Now in the end of the file add the following to allow ssl connections from the same hosts as before.
 
 `hostssl    all           all           192.168.0.10/24          md5`
+
 `hostssl    all           all           192.168.0.100/24          md5`
 
 Save these changes and restart the postgres service.
