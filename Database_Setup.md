@@ -26,7 +26,17 @@ In the shell we need to change the postgres default password, so we can connect 
 
 `ALTER USER postgres WITH PASSWORD 'postgres';`
 
-## 3. Generate the key to use in SSL certificates
+## 3. Create the BombAppetit Database and grant access to the user just created
+
+In order to create the database that our code connects to do.
+
+`CREATE DATABASE bombappetit;`
+
+Now to add privileges to the user you want to connect from do.
+
+`GRANT ALL PRIVILEGES ON DATABASE bombappetit TO postgres;`
+
+## 4. Generate the key to use in SSL certificates
 
 In this step of the tutorial we are going to generate 2 certificates and 1 key.
 
@@ -56,7 +66,7 @@ set the ownership of the key to postgres user and group
 
 `chown postgres:postgres server.key`
 
-## 4. Generate Server Certificate
+## 5. Generate Server Certificate
 
 Generate a self-signed certificate with the private key.
 
@@ -66,7 +76,7 @@ As we are using a self-signed certificate we need to make it the root certificat
 
 `cp server.crt root.crt`
 
-## 5. Configure the SSL settings in PostgreSQL
+## 6. Configure the SSL settings in PostgreSQL
 
 Change the directory to where the PostgreSQL configurations lie.
 
@@ -96,13 +106,15 @@ In the same file, go to the SSL section and uncomment these settings and change 
 
 Now we´re going to alter the `pg_hba.conf` file as follows.
 
-In the **IPv4 local connections**, chnge the line to allow connections from all hosts.
+In the **IPv4 local connections**, change the line to allow connections from the hosts you want to connect to Postgres.
 
-`host    all           all           0.0.0.0/0          md5`
+`host    all           all           192.168.0.10/24          md5`
+`host    all           all           192.168.0.100/24          md5`
 
-Now in the end of the file add the following to allow ssl connections from all hosts.
+Now in the end of the file add the following to allow ssl connections from the same hosts as before.
 
-`hostssl	 all         all          0.0.0.0/0    		md5`
+`hostssl    all           all           192.168.0.10/24          md5`
+`hostssl    all           all           192.168.0.100/24          md5`
 
 Save these changes and restart the postgres service.
 
