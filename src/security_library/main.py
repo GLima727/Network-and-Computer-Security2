@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 from secure_documents import *
-from algos import generate_RSA
 import argparse
 
 def handle_help():
@@ -23,9 +22,6 @@ def handle_unprotect(input_file, key, output_file):
     print("Executing unprotect() command...")
     unprotect(input_file, key, output_file)
 
-def handle_rsa_generator():
-    generate_RSA("user")
-    generate_RSA("restaurant")
 
 if __name__ == "__main__":
     global_parser = argparse.ArgumentParser(

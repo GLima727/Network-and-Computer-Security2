@@ -44,10 +44,10 @@ def generate_RSA(who):
     )
 
     # Save the keys to files (optional)
-    with open('keys/{}/public_key.pem'.format(who), 'wb') as f:
+    with open('../keys/{}/public_key.pem'.format(who), 'wb') as f:
         f.write(public_key)
 
-    with open('keys/{}/private_key.pem'.format(who), 'wb') as f:
+    with open('../keys/{}/private_key.pem'.format(who), 'wb') as f:
         f.write(private_key)
 
     print("Public and Private keys generated successfully for {}.".format(who))
@@ -149,17 +149,17 @@ def check_security(signature_base64, json_object, public_key_path):
             backend=default_backend()
         )
 
-    timestamp = json_object["timestamp"]
+    #timestamp = json_object["timestamp"]
 
-    print("Verifying Freshness")
-    message_timestamp = datetime.fromisoformat(timestamp)
-    timestamp_now = datetime.now()
+    #print("Verifying Freshness")
+    #message_timestamp = datetime.fromisoformat(timestamp)
+    #timestamp_now = datetime.now()
 
-    if (timestamp_now - message_timestamp).total_seconds() > THRESHOLD:
-        print(f"The Freshness verification failed. The message is not authentic")
-        return False
-    else:
-        print("Freshness was successfully verified")
+    #if (timestamp_now - message_timestamp).total_seconds() > THRESHOLD:
+     #   print(f"The Freshness verification failed. The message is not authentic")
+    #    return False
+    #else:
+    #    print("Freshness was successfully verified")
     
     return verify_signature(signature_base64, json_object, public_key_path)
         
@@ -233,4 +233,3 @@ def decrypt_with_private_key(ciphertext, private_key_path):
     # Convert the decrypted data to a JSON object
     json_object = json.loads(decrypted_data.decode('utf-8'))
     return json_object
-

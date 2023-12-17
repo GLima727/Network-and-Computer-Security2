@@ -2,7 +2,7 @@ import json
 import copy
 
 from datetime import datetime
-from .algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, check_security
+from algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, check_security
 
 def readJSONFromFile(file_path):
     """Reads JSON data from a file.
@@ -139,7 +139,7 @@ def protect_json(json_object, private_key_path, public_key_path):
             obj["restaurantInfo"]["mealVoucher"] = encrypted_mealvoucher.hex()
 
         # Add timestamp --> freshness
-        obj["timestamp"] = datetime.now().isoformat()
+       # obj["timestamp"] = datetime.now().isoformat()
 
         # Generate and add digital signature --> authenticity
         signature = generate_signature(json.dumps(obj), private_key_path)
@@ -162,7 +162,7 @@ def check_json(json_object, key_path):
     """
     
     obj = copy.deepcopy(json_object)
-    if "signature" not in obj or "timestamp" not in obj:
+    if "signature" not in obj:
         return False
 
     # Store received hmac from document if exists
@@ -192,9 +192,9 @@ def unprotect_json(json_object, private_key_path):
         obj["restaurantInfo"]["mealVoucher"] = decrypted_mealvoucher
 
     #Remove timestamp and hmac
-    if "signature" and "timestamp" in obj:
+    if "signature" in obj:
         obj.pop("signature")
-        obj.pop("timestamp")
+        #obj.pop("timestamp")
     
     return obj
     
@@ -206,3 +206,15 @@ def help():
     print(f"ChefLock protect (input-file) (key) (output-file) ... - Protect the input file")
     print(f"ChefLock check (input-file) (key) - Check the input file for protection")
     print(f"ChefLock unprotect (input-file) (key) (output-file) ... - Unprotect the input file")
+
+protect('../intro/inputs/document1.json', '../keys/restaurants/bk/private_key.pem', '../keys/users/user1/public_key.pem', '../intro/outputs/doc1_user1_protected')
+protect('../intro/inputs/document1.json', '../keys/restaurants/bk/private_key.pem', '../keys/users/user2/public_key.pem', '../intro/outputs/doc1_user2_protected')
+protect('../intro/inputs/document1.json', '../keys/restaurants/bk/private_key.pem', '../keys/users/user3/public_key.pem', '../intro/outputs/doc1_user3_protected')
+
+protect('../intro/inputs/document2.json', '../keys/restaurants/mc/private_key.pem', '../keys/users/user1/public_key.pem', '../intro/outputs/doc2_user1_protected')
+protect('../intro/inputs/document2.json', '../keys/restaurants/mc/private_key.pem', '../keys/users/user2/public_key.pem', '../intro/outputs/doc2_user2_protected')
+protect('../intro/inputs/document2.json', '../keys/restaurants/mc/private_key.pem', '../keys/users/user3/public_key.pem', '../intro/outputs/doc2_user3_protected')
+
+protect('../intro/inputs/document3.json', '../keys/restaurants/kfc/private_key.pem', '../keys/users/user1/public_key.pem', '../intro/outputs/doc3_user1_protected')
+protect('../intro/inputs/document3.json', '../keys/restaurants/kfc/private_key.pem', '../keys/users/user2/public_key.pem', '../intro/outputs/doc3_user2_protected')
+protect('../intro/inputs/document3.json', '../keys/restaurants/kfc/private_key.pem', '../keys/users/user3/public_key.pem', '../intro/outputs/doc3_user3_protected')
