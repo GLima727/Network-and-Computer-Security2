@@ -126,6 +126,10 @@ def options():
         print()
         return 1
     
+    elif answers["option"] == 'View Reviews':
+        view_reviews()
+        return 1
+    
     elif answers["option"] == 'Review Restaurant':
         review_restaurant()
         return 1
@@ -216,6 +220,24 @@ def use_voucher():
             print(response["message"])
             print()
 
+def view_reviews():
+    questions = [
+    {
+        'type': 'list',
+        'name': 'restaurant',
+        'message': 'Choose the restaurant you want to view the review',
+        'choices' : restaurants
+    }, 
+    ]
+
+    answers = prompt(questions, style=custom_style_2)
+
+    response = connection_interface.listReviews(answers["restaurant"])
+    for doc in response:
+        print(doc["User"] + " Review:")
+        print("\tStars: " + str(doc["Star"]))
+        print("\tDescription: " + doc["Description"])
+        print()
 
 if __name__ == "__main__":
     

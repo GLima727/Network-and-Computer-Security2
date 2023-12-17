@@ -84,7 +84,7 @@ def reviews_controller():
         return jsonify({"error": "User not logged."}), 404
     
     docs = db_session.query(Document).filter_by(restaurant_name=data.get('restaurant')).all()
-    reviews = [{'Star': doc.review_star, 'Description': doc.review_text} for doc in docs if doc.review_star and doc.review_text]
+    reviews = [{'Star': doc.review_star, 'Description': doc.review_text, 'User': db_session.query(User).filter_by(id=doc.user_id).first().username} for doc in docs if doc.review_star and doc.review_text]
     return jsonify(reviews) , 200
 
 def users_controller():
