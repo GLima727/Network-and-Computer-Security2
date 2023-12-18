@@ -14,7 +14,7 @@ app.secret_key = 'your_secret_key_here' #TODO-GERAR ISTO PARA SER RANDOM EM TODA
 
 
 if __name__ == "__main__":
-    # To Run the Server in Terminal => flask run -h localhost -p 5000
-    # To Run the Server with Automatic Restart When Changes Occurred => FLASK_DEBUG=1 flask run -h localhost -p 5000
 
-    app.run(ssl_context=('/ssl/cert.pem', '/ssl/key.pem'))
+
+    # flask run -h 192.168.0.10 -p 8000 --cert=ssl/server.crt --key=ssl/server.key
+    app.run(ssl_context=('ssl/server.crt', 'ssl/server.key'))
