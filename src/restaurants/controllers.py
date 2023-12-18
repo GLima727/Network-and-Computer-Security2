@@ -2,7 +2,7 @@ import json
 from flask import jsonify, request, session
 
 from src.security_library.algos import verify_signature
-from ..init_db import Document, User, Base, Session
+from ..bd_session import Document, User, Base, Session
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Float, Text, Table
 from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy.ext.declarative import declarative_base
