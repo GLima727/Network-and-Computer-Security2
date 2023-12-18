@@ -2,7 +2,7 @@ import json
 import copy
 
 from datetime import datetime
-from algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, check_security
+from .algos import generate_signature, encrypt_with_public_key, decrypt_with_private_key, check_security
 
 def readJSONFromFile(file_path):
     """Reads JSON data from a file.
