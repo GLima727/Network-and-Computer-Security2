@@ -45,26 +45,23 @@ def documents_controller():
 
 def review_controller():
     data = request.get_json()
-    if not data or 'restaurant' not in data or 'reviewStar' not in data or 'reviewText' not in data or 'signature' not in data:
-        return jsonify({'message': 'Invalid request. Provide restaurant: name and review: value in JSON.'}), 400
+    if not data or 'restaurant' not in data or 'review' not in data or 'signature' not in data:
+        return jsonify({'message': 'Invalid request. Provide restaurant: name and review:JSON and signature.'}), 400
 
     logged_in_user = session.get('logged_in_user')
 
     if logged_in_user:
-        obj = {"restaurant" : data.get('restaurant'), "reviewStar" : data.get('reviewStar'), "reviewText" : data.get('reviewText')}
+        rev = data.get("review")
         signature = data.get("signature")
-        reviewStar = data.get('reviewStar')
-        reviewText = data.get('reviewText')
         user_public_key = db_session.query(User).filter_by(id=logged_in_user).first().public_key
-
-        if not verify_signature(signature, obj, user_public_key):
+       
+        if not verify_signature(signature, rev, user_public_key):
           return jsonify({'message': 'Review is not authentic.'}), 401
 
         doc = db_session.query(Document).filter_by(user_id=logged_in_user, restaurant_name=data.get('restaurant')).first()
         if doc:
-            doc.review_star = reviewStar
-            doc.review_text = reviewText
-
+            doc.review = json.dumps(rev)
+            doc.review_signature = signature
             db_session.commit()
             return jsonify({'message': 'Review added successfully.'}), 200
 
@@ -82,7 +79,8 @@ def reviews_controller():
         return jsonify({"message": "User not logged."}), 404
     
     docs = db_session.query(Document).filter_by(restaurant_name=data.get('restaurant')).all()
-    reviews = [{'Star': doc.review_star, 'Description': doc.review_text, 'User': db_session.query(User).filter_by(id=doc.user_id).first().username} for doc in docs if doc.review_star and doc.review_text]
+    reviews = [{'Review':doc.review, 'Signature': doc.review_signature, 'User': db_session.query(User).filter_by(id=doc.user_id).first().username, 'Pu':db_session.query(User).filter_by(id=doc.user_id).first().public_key} for doc in docs if doc.review and doc.review_signature]
+
     return jsonify(reviews) , 200
 
 def users_controller():

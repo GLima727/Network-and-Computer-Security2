@@ -5,8 +5,9 @@ import connection_interface
 from PyInquirer import prompt, Separator
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
-from security_library.algos import generate_signature
+from security_library.algos import generate_signature, verify_signature
 from security_library.secure_documents import unprotect_json
+
 
 restaurants = []
 global who
@@ -167,14 +168,11 @@ def review_restaurant():
     ]
     answers = prompt(questions, style=custom_style_2)
 
-    obj = {"restaurant": answers["restaurant"],"reviewStar": answers["reviewStar"], "reviewText" : answers["reviewText"]}
-
+    rev = {"Star": answers["reviewStar"], "Description" : answers["reviewText"]}
     key = f'keys/users/{who}/private_key.pem'
-
-    signature = generate_signature(json.dumps(obj),key)
-    obj["signature"] = signature
-
-    response = connection_interface.review(obj["restaurant"], obj["reviewStar"], obj["reviewText"],obj['signature'])
+    signature = generate_signature(json.dumps(rev),key)
+    
+    response = connection_interface.review(answers["restaurant"], rev ,signature)
     
     print(response["message"])
     print()
@@ -255,10 +253,16 @@ def view_reviews():
 
     response = connection_interface.listReviews(answers["restaurant"])
     for doc in response:
-        print(doc["User"] + " Review:")
-        print("\tStars: " + str(doc["Star"]))
-        print("\tDescription: " + doc["Description"])
-        print()
+        rev = json.loads(doc["Review"])
+        signature = doc["Signature"]
+
+        if verify_signature(signature, rev, doc["Pu"]):
+            print(doc["User"] + " Review: ")
+            print("\tStars: " + str(rev["Star"]))
+            print("\tDescription: " + rev["Description"])
+            print()
+        else:
+            print(doc["User"] + " Review not authentic!")
 
 if __name__ == "__main__":
     

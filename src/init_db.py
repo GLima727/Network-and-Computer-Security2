@@ -28,12 +28,12 @@ class Document(Base):
     restaurant_name = Column(String)
     protected_document = Column(Text)
     restaurant_public_key = Column(String)
-    review_star = Column(Integer, nullable=True)
-    review_text = Column(String, nullable=True)
+    review = Column(Text, nullable=True)
+    review_signature = Column(String, nullable=True)
 
 db_username = 'postgres'
 db_password = 'postgres'
-db_host = '192.168.0.100:5432'
+db_host = 'localhost'
 db_name = 'bombappetit'
 
 # Construct the PostgreSQL connection string
