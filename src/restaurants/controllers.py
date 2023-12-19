@@ -1,8 +1,7 @@
 import json
 from flask import jsonify, request, session
 
-from src.security_library.algos import verify_signature
-from src.security_library.secure_documents import protect_json
+from src.security_library.algos import verify_signature, generate_signature
 from ..bd_session import Document, User, Base, Session
 
 #Base = declarative_base()
@@ -114,7 +113,7 @@ def voucher_controller():
     
 def transfer_voucher_controller():
     data = request.get_json()
-    if not data or 'restaurant' not in data or 'voucher' not in data or 'user' not in data:
+    if not data or 'restaurant' not in data or 'voucher' not in data or 'user' not in data or 'signature' not in data:
         return jsonify({'message': 'Invalid request. Provide restaurant name, voucher document and username in JSON.'}), 400
 
     logged_in_user = session.get('logged_in_user')
@@ -128,24 +127,29 @@ def transfer_voucher_controller():
     doc_dest = db_session.query(Document).filter_by(user_id=dest_user.id, restaurant_name=data.get('restaurant')).first()
     if doc_dest.protected_document:
         return jsonify({"message": "User already has a voucher."}), 404
-    
+
     doc_source = db_session.query(Document).filter_by(user_id=logged_in_user, restaurant_name=data.get('restaurant')).first()
-
-    if doc_source.protected_document is None:
-        return jsonify({"message": "You don't have that voucher."}), 404
+    if not doc_source.protected_document:
+        return jsonify({"message": "You don't have that Voucher."}), 404
     
-    to_protect_doc = json.loads(doc_source.protected_document)
+    user = db_session.query(User).filter_by(id=logged_in_user).first()
 
+    signature = data.get('signature')
     voucher = data.get('voucher')
-    voucher = voucher.split(':')
 
-    voucher_doc = {"code" : voucher[0], "description" : voucher[1]}
-    to_protect_doc["restaurantInfo"]["mealVoucher"] = voucher_doc
+    if not verify_signature(signature, voucher, user.public_key):
+        return jsonify({'message': 'Voucher is not authentic.'}), 401
 
     restaurant = data.get('restaurant')
     restaurant_key = f'keys/restaurants/{restaurant}/private_key.pem'
 
-    protected_document_dest = protect_json(to_protect_doc, restaurant_key, dest_user.public_key)
+    protected_document_dest = json.loads(doc_source.protected_document)
+
+    protected_document_dest["restaurantInfo"]["mealVoucher"] = voucher
+
+    restaurant_signature = generate_signature(json.dumps(protected_document_dest), restaurant_key)
+
+    protected_document_dest["signature"] = restaurant_signature
 
     doc_dest.protected_document = json.dumps(protected_document_dest)
     
@@ -154,3 +158,18 @@ def transfer_voucher_controller():
     db_session.commit()
 
     return jsonify({'message': f'Voucher transferred successfully to {dest_user.username}.'}), 200
+
+def user_controller():
+    data = request.get_json()
+    if not data or 'user' not in data:
+        return jsonify({'message': 'Invalid request. Provide user name in JSON.'}), 400
+
+    logged_in_user = session.get('logged_in_user')
+    if not logged_in_user:
+        return jsonify({"message": "User not logged in."}), 404
+    
+    dest_user = db_session.query(User).filter_by(username=data.get('user')).first()
+    if not dest_user:
+        return jsonify({"message": "User not found."}), 404
+    
+    return jsonify(dest_user.public_key)

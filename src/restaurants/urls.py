@@ -6,7 +6,8 @@ from .controllers import (
     reviews_controller,
     users_controller,
     voucher_controller,
-    transfer_voucher_controller
+    transfer_voucher_controller,
+    user_controller
 )
 from ..app import app
 
@@ -30,6 +31,10 @@ def reviews():
 @app.route('/users')
 def users():
     return users_controller()
+
+@app.route('/user')
+def user():
+    return user_controller()
 
 @app.route('/voucher', methods=['DELETE'])
 def voucher():

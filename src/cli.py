@@ -5,7 +5,7 @@ import connection_interface
 from PyInquirer import prompt, Separator
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
-from security_library.algos import generate_signature, verify_signature
+from security_library.algos import generate_signature, verify_signature, encrypt_with_public_key
 from security_library.secure_documents import unprotect_json
 
 
@@ -206,9 +206,18 @@ def transfer_voucher():
     
     answers = prompt(questions, style=custom_style_2)
 
+    user_ku = connection_interface.requestPublicKey(answers["User"])
+
+    key = f'keys/users/{who}/private_key.pem'
+
     for voucher in vouchers:
         if voucher[0] in answers["transferredVoucher"]:
-            response = connection_interface.transfer_voucher(voucher[0][:-1],voucher[1],answers["User"])
+            correct_voucher = voucher[1].split(':')
+            voucher_obj = {"code": correct_voucher[0], "description": correct_voucher[1]}
+            protected_voucher = encrypt_with_public_key(voucher_obj, user_ku)
+            signature = generate_signature(json.dumps(protected_voucher.hex()), key)
+
+            response = connection_interface.transfer_voucher(voucher[0][:-1],protected_voucher.hex(),answers["User"], signature)
             print(response["message"])
             print()
 

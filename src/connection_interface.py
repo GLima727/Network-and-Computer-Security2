@@ -4,7 +4,7 @@ from requests.packages.urllib3.exceptions import InsecureRequestWarning
 # Suppress only the InsecureRequestWarning
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
-link = "https://127.0.0.1:8000"
+link = "https://192.168.0.10:8000"
 
 s = requests.Session()
 s.cert = ('ssl/user.crt', 'ssl/user.key')
@@ -40,9 +40,14 @@ def use_voucher(restaurant):
     response = s.delete(link + '/voucher', json=data, verify=False)
     return response.json()
 
-def transfer_voucher(restaurant, voucher, user):
-    data = {"restaurant" : restaurant, "voucher" : voucher, "user": user}
+def transfer_voucher(restaurant, voucher, user, signature):
+    data = {"restaurant" : restaurant, "voucher" : voucher, "user": user, "signature" : signature}
     response = s.put(link + "/transfer_voucher", json=data, verify=False)
+    return response.json()
+
+def requestPublicKey(user):
+    data = {"user" : user}
+    response = s.get(link + "/user", json=data, verify=False)
     return response.json()
 
 

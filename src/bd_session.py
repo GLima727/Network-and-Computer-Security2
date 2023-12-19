@@ -33,7 +33,7 @@ class Document(Base):
 
 db_username = 'postgres'
 db_password = 'postgres'
-db_host = 'localhost'
+db_host = '192.168.0.100:5432'
 db_name = 'bombappetit'
 
 # Construct the PostgreSQL connection string
