@@ -12,8 +12,6 @@
 
 ![Alice](img/ManuelAlbino.png) ![Bob](img/GuilhermeLima.png) ![Charlie](img/TiagoCaldas.png)
 
-*(add face photos with 150px height; faces should have similar size and framing)*
-
 ## Contents
 
 This repository contains documentation and source code for the *Network and Computer Security (SIRS)* project.
@@ -23,8 +21,6 @@ It offers insights into the rationale behind these choices, the project's archit
 
 This document presents installation and demonstration instructions.
 
-*(adapt all of the following to your project, changing to the specific Linux distributions, programming languages, libraries, etc)*
-
 ## Installation
 
 To see the project in action, it is necessary to setup a virtual environment, with N networks and M machines.  
@@ -33,14 +29,14 @@ The following diagram shows the networks and machines:
 
 *(include a text-based or an image-based diagram)*
 
+VM CLIENT 1 <-----> VM API ------> VM DB
+
 ### Prerequisites
 
 All the virtual machines are based on: Linux 64-bit, Kali 2023.3  
 
-[Download](https://...link_to_download_installation_media) and [install](https://...link_to_installation_instructions) a virtual machine of Kali Linux 2023.3.  
+[Download](https://www.virtualbox.org/wiki/Downloads) and [install](https://www.kali.org/docs/virtualization/install-virtualbox-guest-vm/) a virtual machine of Kali Linux 2023.3.  
 Clone the base machine to create the other machines.
-
-*(above, replace witch actual links)*
 
 ### Machine configurations
 
@@ -49,46 +45,94 @@ For each machine, there is an initialization script with the machine name, with 
 Inside each machine, use Git to obtain a copy of all the scripts and code.
 
 ```sh
-$ git clone https://github.com/tecnico-sec/cxx...
+$ git clone https://github.com/tecnico-sec/t18-tiago-manuel-guilherme
 ```
-
-*(above, replace with link to actual repository)*
 
 Next we have custom instructions for each machine.
 
 #### Machine 1
 
-This machine runs ...
+This machine runs the Server API
 
 *(describe what kind of software runs on this machine, e.g. a database server (PostgreSQL 16.1))*
 
+This machine will be running Flask 3.0.0.
 To verify:
 
 ```sh
 $ setup command
+$ sudo ifconfig eth0 192.168.0.10/24 up
+$ openssl req -x509 -newkey rsa:4096 -nodes -out cert.pem -keyout key.pem -days 365
 ```
-
-*(replace with actual commands)*
 
 To test:
 
 ```sh
 $ test command
+$ sudo src
+$ flask run --cert=ssl/cert.pem --key=ssl/key.pem
+ 
 ```
 
-*(replace with actual commands)*
-
-The expected results are ...
-
-*(explain what is supposed to happen if all goes well)*
-
+The expected results are a flask app running in your local host,
+to specify you can change the host or the port to your liking.
+```sh
+$ flask run -h host -p port
+ 
+```
 If you receive the following message ... then ...
 
 *(explain how to fix some known problem)*
 
-#### Machine ...
+#### Machine 2
 
-*(similar content structure as Machine 1)*
+This machine runs the Database Server
+
+This machine will be running a database server (PostgreSQL 16).
+To verify:
+
+```sh
+$ setup command
+$ sudo ifconfig eth0 192.168.0.100/24 up
+root㉿kali)-[~]
+└─# sudo -u postgres psql -d bombappetit
+
+
+```
+
+To test:
+
+```sh
+$ cd src 
+$ python3 clear_db.py
+$ python3 init_db.py
+ 
+```
+
+The expected results are a postgres database running in your terminal.
+
+#### Machine 3
+
+This machine runs the Client 
+
+This machine will be running Python3.
+
+To verify:
+
+```sh
+$ setup command
+$ sudo ifconfig eth0 192.168.0.200/24 up
+```
+
+To test:
+
+```sh
+$ cd src 
+$ python3 cli.py
+```
+
+The expected result is a CLI asking for a Username.
+
 
 ## Demonstration
 
@@ -121,8 +165,6 @@ We use [SemVer](http://semver.org/) for versioning.
 ### License
 
 This project is licensed under the MIT License - see the [LICENSE.txt](LICENSE.txt) for details.
-
-*(switch to another license, or no license, as you see fit)*
 
 ----
 END OF README
