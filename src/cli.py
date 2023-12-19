@@ -119,6 +119,13 @@ def options():
 
     elif answers["option"] == 'View Vouchers':
         vouchers = get_vouchers()
+
+        if not vouchers:
+            print()
+            print("You don't have any voucher")
+            print()
+            return 1
+        
         print()
         for voucher in vouchers:
             print(voucher[0])
@@ -189,6 +196,12 @@ def transfer_voucher():
         restaurant_names += [voucher[0] ,]
         choice += [''.join(voucher) ,]
 
+    if not choice:
+        print()
+        print("You don't have any voucher")
+        print()
+        return
+    
     questions = [
     {
         'type': 'list',
@@ -230,6 +243,12 @@ def use_voucher():
         restaurant_names += [voucher[0] ,]
         choice += [''.join(voucher) ,]
 
+    if not choice:
+        print()
+        print("You don't have any voucher")
+        print()
+        return
+    
     questions = [
         {
             'type': 'list',
