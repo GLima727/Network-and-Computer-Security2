@@ -2,10 +2,8 @@ import json
 from flask import jsonify, request, session
 
 from src.security_library.algos import verify_signature
+from src.security_library.secure_documents import protect_json
 from ..bd_session import Document, User, Base, Session
-from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Float, Text, Table
-from sqlalchemy.orm import sessionmaker, relationship
-from sqlalchemy.ext.declarative import declarative_base
 
 #Base = declarative_base()
 
@@ -43,7 +41,7 @@ def documents_controller():
 
         return jsonify(document_list), 200
     else:
-        return jsonify({"error": "User not logged."}), 404
+        return jsonify({"message": "User not logged."}), 404
 
 def review_controller():
     data = request.get_json()
@@ -81,7 +79,7 @@ def reviews_controller():
 
     logged_in_user = session.get('logged_in_user')
     if not logged_in_user:
-        return jsonify({"error": "User not logged."}), 404
+        return jsonify({"message": "User not logged."}), 404
     
     docs = db_session.query(Document).filter_by(restaurant_name=data.get('restaurant')).all()
     reviews = [{'Star': doc.review_star, 'Description': doc.review_text, 'User': db_session.query(User).filter_by(id=doc.user_id).first().username} for doc in docs if doc.review_star and doc.review_text]
@@ -95,7 +93,7 @@ def users_controller():
         users_list = [{'User Name': user.username} for user in users]
         return jsonify(users_list), 200
     else:
-        return jsonify({"error": "User not logged."}), 404
+        return jsonify({"message": "User not logged."}), 404
     
 def voucher_controller():
     data = request.get_json()
@@ -114,4 +112,47 @@ def voucher_controller():
         else:
             return jsonify({'message': 'Voucher not found.'}), 404
     else:
-        return jsonify({"error": "User not logged in."}), 404
+        return jsonify({"message": "User not logged in."}), 404
+    
+def transfer_voucher_controller():
+    data = request.get_json()
+    if not data or 'restaurant' not in data or 'voucher' not in data or 'user' not in data:
+        return jsonify({'message': 'Invalid request. Provide restaurant name, voucher document and username in JSON.'}), 400
+
+    logged_in_user = session.get('logged_in_user')
+    if not logged_in_user:
+        return jsonify({"message": "User not logged in."}), 404
+
+    dest_user = db_session.query(User).filter_by(username=data.get('user')).first()
+    if not dest_user:
+        return jsonify({"message": "User not found."}), 404
+
+    doc_dest = db_session.query(Document).filter_by(user_id=dest_user.id, restaurant_name=data.get('restaurant')).first()
+    if doc_dest.protected_document:
+        return jsonify({"message": "User already has a voucher."}), 404
+    
+    doc_source = db_session.query(Document).filter_by(user_id=logged_in_user, restaurant_name=data.get('restaurant')).first()
+
+    if doc_source.protected_document is None:
+        return jsonify({"message": "You don't have that voucher."}), 404
+    
+    to_protect_doc = json.loads(doc_source.protected_document)
+
+    voucher = data.get('voucher')
+    voucher = voucher.split(':')
+
+    voucher_doc = {"code" : voucher[0], "description" : voucher[1]}
+    to_protect_doc["restaurantInfo"]["mealVoucher"] = voucher_doc
+
+    restaurant = data.get('restaurant')
+    restaurant_key = f'keys/restaurants/{restaurant}/private_key.pem'
+
+    protected_document_dest = protect_json(to_protect_doc, restaurant_key, dest_user.public_key)
+
+    doc_dest.protected_document = json.dumps(protected_document_dest)
+    
+    doc_source.protected_document = None    
+
+    db_session.commit()
+
+    return jsonify({'message': f'Voucher transferred successfully to {dest_user.username}.'}), 200

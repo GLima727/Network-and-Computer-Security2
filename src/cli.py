@@ -27,7 +27,7 @@ class ReviewValidator(Validator):
                 cursor_position=len(number.text))  
        
 
-def list_users(answers):
+def list_users():
     users = connection_interface.listUsers()
     user_list = []
     for user in users:
@@ -39,7 +39,7 @@ def get_restaurants():
     if json_object is not None:
         for obj in json_object:
             global restaurants
-            if obj["Restaurant Name"] is not None and obj["Restaurant Name"] not in restaurants:
+            if obj["Restaurant Name"] and obj["Restaurant Name"] not in restaurants:
                 restaurants += [obj["Restaurant Name"] ,]
 
 def get_vouchers():
@@ -50,12 +50,12 @@ def get_vouchers():
         for obj in json_object:
             voucher = []
             if obj["Text"] is not None:
-                obj = json.loads(obj["Text"])
-                if "restaurantInfo" in obj and "mealVoucher" in obj["restaurantInfo"]:
-                    voucher += [obj["restaurantInfo"]["restaurant"] + ":" ,]
+                obj_text = json.loads(obj["Text"])
+                if "restaurantInfo" in obj_text and "mealVoucher" in obj_text["restaurantInfo"]:
+                    voucher += [obj["Restaurant Name"] + ":" ,]
 
                     key = f'keys/users/{who}/private_key.pem'
-                    unprotected_data = unprotect_json(obj, key)
+                    unprotected_data = unprotect_json(obj_text, key)
                     voucher += [unprotected_data["restaurantInfo"]["mealVoucher"]["code"] + ": " + unprotected_data["restaurantInfo"]["mealVoucher"]["description"] ,]
 
                 vouchers += [voucher ,]
@@ -83,7 +83,7 @@ def login():
     if response.status_code == 200:
         print("Welcome, {}".format(answers["username"]))
         global who 
-        who = answers["username"].lower()
+        who = answers["username"]
     else:
         print(response.json()["message"])
     return response.status_code
@@ -169,7 +169,6 @@ def review_restaurant():
 
     obj = {"restaurant": answers["restaurant"],"reviewStar": answers["reviewStar"], "reviewText" : answers["reviewText"]}
 
-    #key = '/home/bino/Desktop/Proj/t18-tiago-manuel-guilherme/src/keys/users/user1/private_key.pem'
     key = f'keys/users/{who}/private_key.pem'
 
     signature = generate_signature(json.dumps(obj),key)
@@ -181,18 +180,40 @@ def review_restaurant():
     print()
 
 def transfer_voucher():
+    users = list_users()
+    users.remove(who)
+
+    vouchers = get_vouchers()
+
+    choice = []
+    restaurant_names = []
+    for voucher in vouchers:
+        restaurant_names += [voucher[0] ,]
+        choice += [''.join(voucher) ,]
+
     questions = [
-        {
-            'type': 'list',
-            'name': 'User',
-            'message': 'Choose the user you want to transfer the Voucher to',
-            'choices' : list_users,
-        },
-        ]
+    {
+        'type': 'list',
+        'name': 'User',
+        'message': 'Choose the user you want to transfer the Voucher to',
+        'choices' : users,
+    },
+    {
+        'type': 'list',
+        'name': 'transferredVoucher',
+        'message': 'Choose the Voucher you want to transfer',
+        'choices' : choice,
+    },
+    ]
     
     answers = prompt(questions, style=custom_style_2)
 
-    print(answers["User"])
+    for voucher in vouchers:
+        if voucher[0] in answers["transferredVoucher"]:
+            response = connection_interface.transfer_voucher(voucher[0][:-1],voucher[1],answers["User"])
+            print(response["message"])
+            print()
+
 
 def use_voucher():
     vouchers = get_vouchers()

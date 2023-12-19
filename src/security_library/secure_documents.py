@@ -207,6 +207,7 @@ def help():
     print(f"ChefLock check (input-file) (key) - Check the input file for protection")
     print(f"ChefLock unprotect (input-file) (key) (output-file) ... - Unprotect the input file")
 
+"""
 protect('../intro/inputs/document1.json', '../keys/restaurants/bk/private_key.pem', '../keys/users/user1/public_key.pem', '../intro/outputs/doc1_user1_protected')
 protect('../intro/inputs/document1.json', '../keys/restaurants/bk/private_key.pem', '../keys/users/user2/public_key.pem', '../intro/outputs/doc1_user2_protected')
 protect('../intro/inputs/document1.json', '../keys/restaurants/bk/private_key.pem', '../keys/users/user3/public_key.pem', '../intro/outputs/doc1_user3_protected')
@@ -218,3 +219,4 @@ protect('../intro/inputs/document2.json', '../keys/restaurants/mc/private_key.pe
 protect('../intro/inputs/document3.json', '../keys/restaurants/kfc/private_key.pem', '../keys/users/user1/public_key.pem', '../intro/outputs/doc3_user1_protected')
 protect('../intro/inputs/document3.json', '../keys/restaurants/kfc/private_key.pem', '../keys/users/user2/public_key.pem', '../intro/outputs/doc3_user2_protected')
 protect('../intro/inputs/document3.json', '../keys/restaurants/kfc/private_key.pem', '../keys/users/user3/public_key.pem', '../intro/outputs/doc3_user3_protected')
+"""

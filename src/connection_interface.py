@@ -40,4 +40,9 @@ def use_voucher(restaurant):
     response = s.delete(link + '/voucher', json=data, verify=False)
     return response.json()
 
+def transfer_voucher(restaurant, voucher, user):
+    data = {"restaurant" : restaurant, "voucher" : voucher, "user": user}
+    response = s.put(link + "/transfer_voucher", json=data, verify=False)
+    return response.json()
+
 
