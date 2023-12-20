@@ -142,12 +142,12 @@ def check_security(signature_base64, json_object, public_key_path):
 
     Return (boolean): True if object is fresh and authentic
     """
-    print(f"Reading key from {public_key_path}...")
-    with open(public_key_path, "rb") as key_file:
-        public_key = serialization.load_pem_public_key(
-            key_file.read(),
-            backend=default_backend()
-        )
+    #print(f"Reading key from {public_key_path}...")
+    #with open(public_key_path, "rb") as key_file:
+    #    public_key = serialization.load_pem_public_key(
+    #        key_file.read(),
+    #        backend=default_backend()
+    #    )
 
     #timestamp = json_object["timestamp"]
 

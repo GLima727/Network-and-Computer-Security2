@@ -1,3 +1,4 @@
+import copy
 import json
 from flask import jsonify, request, session
 
@@ -143,16 +144,16 @@ def transfer_voucher_controller():
     restaurant = data.get('restaurant')
     restaurant_key = f'keys/restaurants/{restaurant}/private_key.pem'
 
-    protected_document_dest = json.loads(doc_source.protected_document)
+    protected_document_src = json.loads(doc_source.protected_document)
 
+    protected_document_dest = copy.deepcopy(protected_document_src)
+    protected_document_dest.pop("signature")
     protected_document_dest["restaurantInfo"]["mealVoucher"] = voucher
 
     restaurant_signature = generate_signature(json.dumps(protected_document_dest), restaurant_key)
-
     protected_document_dest["signature"] = restaurant_signature
-
-    doc_dest.protected_document = json.dumps(protected_document_dest)
     
+    doc_dest.protected_document = json.dumps(protected_document_dest)
     doc_source.protected_document = None    
 
     db_session.commit()

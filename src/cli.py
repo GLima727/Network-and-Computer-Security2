@@ -51,15 +51,13 @@ def get_vouchers():
         for obj in json_object:
             voucher = []
             if obj["Text"] is not None:
-                obj_text = json.loads(obj["Text"])
+                obj_text = json.loads(obj['Text'])
                 if "restaurantInfo" in obj_text and "mealVoucher" in obj_text["restaurantInfo"]:
                     voucher += [obj["Restaurant Name"] + ":" ,]
-
                     key = f'keys/users/{who}/private_key.pem'
-
                     restaurant_pu = connection_interface.requestRestaurantPublicKey(obj["Restaurant Name"])
                     if not check_json(obj_text, restaurant_pu):
-                        print("Data not authentic")
+                        print("Data is not authentic!")
                         return
                     
                     unprotected_data = unprotect_json(obj_text, key)
