@@ -16,6 +16,51 @@
 
 (_Include a complete example of your data format, with the designed protections._)
 
+To implement this project we decided to use Python. Despite considering using Java, we opted for Python since we were already familiar with this language when working with Flask and web servers and databases.
+
+An example of our protected data format is this document in json format.
+The meal Voucher is protected by the belonging user's Public Key to make sure that only the user has access to it.
+The Signature is created by the restaurant Private Key to prove it's integrity.
+
+```plaintext
+{
+    "restaurantInfo": {
+        "owner": "Jane Doe",
+        "restaurant": "Burger King",
+        "address": "456 Oak Street, Downtown",
+        "genre": [
+            "American",
+            "Fast Food"
+        ],
+        "menu": [
+            {
+                "itemName": "Whopper",
+                "category": "Burger",
+                "description": "Flame-grilled beef patty topped with lettuce, tomato, onion, and mayo.",
+                "price": 5.99,
+                "currency": "USD"
+            },
+            {
+                "itemName": "Chicken Fries",
+                "category": "Chicken",
+                "description": "Crispy chicken strips seasoned to perfection.",
+                "price": 3.99,
+                "currency": "USD"
+            },
+            {
+                "itemName": "Vegetarian Wrap",
+                "category": "Vegetarian",
+                "description": "Grilled veggies wrapped in a soft tortilla with special sauce.",
+                "price": 4.99,
+                "currency": "USD"
+            }
+        ],
+        "mealVoucher": "9ae5445606b9ff3a7d59ba1de0f3c65ad607b47da4c6ac4aea74be55248c0c1aac99326f31d53f0f442139e165bf88dd0d2871"
+    },
+    "signature": "jOIRj7OEML3utF6Ycuxy0QiKVN+Mb2md5hcju7zQONHXQKm+bH308xEkIzSxzrM7C84VpxZq9KGyFfw=="
+}
+```
+
 #### 2.1.2. Implementation
 
 (_Detail the implementation process, including the programming language and cryptographic libraries used._)
