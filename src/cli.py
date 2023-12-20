@@ -225,7 +225,7 @@ def transfer_voucher():
     
     answers = prompt(questions, style=custom_style_2)
 
-    user_ku = connection_interface.requestPublicKey(answers["User"])
+    user_ku = connection_interface.requestUserPublicKey(answers["User"])
 
     key = f'keys/users/{who}/private_key.pem'
 
