@@ -173,3 +173,18 @@ def user_controller():
         return jsonify({"message": "User not found."}), 404
     
     return jsonify(dest_user.public_key)
+
+def restaurant_controller():
+    data = request.get_json()
+    if not data or 'restaurant' not in data:
+        return jsonify({'message': 'Invalid request. Provide restaurant name in JSON.'}), 400
+
+    logged_in_user = session.get('logged_in_user')
+    if not logged_in_user:
+        return jsonify({"message": "User not logged in."}), 404
+    
+    rest = db_session.query(Document).filter_by(restaurant_name=data.get('restaurant')).first()
+    if not rest:
+        return jsonify({"message": "Restaurant not found."}), 404
+    
+    return jsonify(rest.restaurant_public_key)

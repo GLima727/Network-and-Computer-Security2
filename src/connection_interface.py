@@ -45,9 +45,14 @@ def transfer_voucher(restaurant, voucher, user, signature):
     response = s.put(link + "/transfer_voucher", json=data, verify=False)
     return response.json()
 
-def requestPublicKey(user):
+def requestUserPublicKey(user):
     data = {"user" : user}
     response = s.get(link + "/user", json=data, verify=False)
+    return response.json()
+
+def requestRestaurantPublicKey(restaurant):
+    data = {"restaurant" : restaurant}
+    response = s.get(link + "/restaurant", json=data, verify=False)
     return response.json()
 
 

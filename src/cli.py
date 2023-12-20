@@ -6,7 +6,7 @@ from PyInquirer import prompt, Separator
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
 from security_library.algos import generate_signature, verify_signature, encrypt_with_public_key
-from security_library.secure_documents import unprotect_json
+from security_library.secure_documents import unprotect_json, check_json
 
 
 restaurants = []
@@ -56,6 +56,12 @@ def get_vouchers():
                     voucher += [obj["Restaurant Name"] + ":" ,]
 
                     key = f'keys/users/{who}/private_key.pem'
+
+                    restaurant_pu = connection_interface.requestRestaurantPublicKey(obj["Restaurant Name"])
+                    if not check_json(obj_text, restaurant_pu):
+                        print("Data not authentic")
+                        return
+                    
                     unprotected_data = unprotect_json(obj_text, key)
                     voucher += [unprotected_data["restaurantInfo"]["mealVoucher"]["code"] + ": " + unprotected_data["restaurantInfo"]["mealVoucher"]["description"] ,]
 

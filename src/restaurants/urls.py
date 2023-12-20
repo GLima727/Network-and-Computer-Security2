@@ -7,7 +7,8 @@ from .controllers import (
     users_controller,
     voucher_controller,
     transfer_voucher_controller,
-    user_controller
+    user_controller, 
+    restaurant_controller
 )
 from ..app import app
 
@@ -16,7 +17,7 @@ from ..app import app
 def login():
     return login_controller()
 
-@app.route('/documents')
+@app.route('/documents', methods=['GET'])
 def documents():
     return documents_controller()
 
@@ -28,11 +29,11 @@ def review():
 def reviews():
     return reviews_controller()
 
-@app.route('/users')
+@app.route('/users', methods=['GET'])
 def users():
     return users_controller()
 
-@app.route('/user')
+@app.route('/user', methods=['GET'])
 def user():
     return user_controller()
 
@@ -43,3 +44,7 @@ def voucher():
 @app.route('/transfer_voucher', methods=['PUT'])
 def transfer_voucher():
     return transfer_voucher_controller()
+
+@app.route('/restaurant', methods=['GET'])
+def restaurant():
+    return restaurant_controller()
