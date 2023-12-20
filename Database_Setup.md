@@ -46,7 +46,7 @@ In order to know where to generate these certificates to we need to know the dat
 
 After doing this change the directory to the one outputed by that command. In my case
 
-`cd /var/lib/postgresql/15/main`
+`cd /var/lib/postgresql/16/main`
 
 Generate the server key with OpenSSL as follows
 
@@ -80,7 +80,7 @@ As we are using a self-signed certificate we need to make it the root certificat
 
 Change the directory to where the PostgreSQL configurations lie.
 
-`cd /etc/postgresql/15/main`
+`cd /etc/postgresql/16/main`
 
 Alter the file `postgresql.conf` with nano/vim/etc
 
@@ -108,14 +108,7 @@ Now we´re going to alter the `pg_hba.conf` file as follows.
 
 In the **IPv4 local connections**, change the line to allow connections from the hosts you want to connect to Postgres.
 
-`host    all           all           192.168.0.10/24          md5`
-
-
-`host    all           all           192.168.0.100/24          md5`
-
-Now in the end of the file add the following to allow ssl connections from the same hosts as before.
-
-`hostssl    all           all           192.168.0.10/24          md5`
+`hostssl    all           all           192.168.1.1/24          md5`
 
 `hostssl    all           all           192.168.0.100/24          md5`
 

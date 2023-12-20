@@ -38,6 +38,7 @@ All the virtual machines are based on: Linux 64-bit, Kali 2023.3
 [Download](https://www.virtualbox.org/wiki/Downloads) and [install](https://www.kali.org/docs/virtualization/install-virtualbox-guest-vm/) a virtual machine of Kali Linux 2023.3.  
 Clone the base machine to create the other machines.
 
+You can also Download kali [VirtualBox](https://www.kali.org/docs/virtualization/import-premade-virtualbox/) by getting a premade [Image](https://www.kali.org/get-kali/#kali-virtual-machines).
 ### Machine configurations
 
 For each machine, there is an initialization script with the machine name, with prefix `init-` and suffix `.sh`, that installs all the necessary packages and makes all required configurations in the a clean machine.
@@ -48,11 +49,44 @@ Inside each machine, use Git to obtain a copy of all the scripts and code.
 $ git clone https://github.com/tecnico-sec/t18-tiago-manuel-guilherme
 ```
 
+
 Next we have custom instructions for each machine.
 
-#### Machine 1
+We begin by adding a brand new Virtual Machine connected with a NAT interface, so that we can clone the git repository.
+Besides cloning the repository we will also require some packages.
+```sh
+$ sudo apt update
+$ sudo apt install ufw
+$ pip install -r requirements.txt
+```
 
-This machine runs the Server API
+After this is done, we can start cloning and creating other Virtual Machines, one for the API, other for the Database, the DMZ and finally one for the Client.
+
+#### Overview of the Virtual Machines Network
+
+Follow the configuration procedure below for 4 VMS, VM-DB, VM-DMZ, VM-API, VM-CLIENT.
+
+We are assuming that VM-DB has an interface `eth0` (connected to `sw-db`), VM-DMZ has interfaces `eth0` (connected to `sw-db`) and `eth1` (connected to `sw-dmz`).
+
+We are assuming that VM-Client has an interface `eth0` (connected to `sw-outsideNet`), VM-API has interfaces `eth0` (connected to `sw-dmz`) and `eth1` (connected to `sw-outsideNet`).
+
+
+These `eth...` values are the network interface names and are automatically assigned by the operating system, so they may be different in your case.
+
+- For the Client VM, the mapping is simple:
+  - `eth0` is connected to `sw-outsideNet`
+- For the API DB, the mapping is similar:
+  - `eth0` is connected to `sw-db`
+- For the API VM, the mapping is a bit more elaborate:
+  - `eth0` is connected to `sw-dmz`
+  - `eth1` is connected to `sw-outsideNet`
+- Finally for the DMZ VM, the mapping is:
+  - `eth0` is connected to `sw-db`
+  - `eth1` is connected to `sw-dmz`
+
+#### Machine 1 - VM API
+
+This machine runs the Server API.
 
 *(describe what kind of software runs on this machine, e.g. a database server (PostgreSQL 16.1))*
 
@@ -60,31 +94,53 @@ This machine will be running Flask 3.0.0.
 To verify:
 
 ```sh
-$ setup command
-$ sudo ifconfig eth0 192.168.0.10/24 up
-$ openssl req -x509 -newkey rsa:4096 -nodes -out cert.pem -keyout key.pem -days 365
+$ sudo ifconfig eth0 192.168.1.1/24 up
+$ sudo ifconfig eth1 192.168.2.10/24 up
+$ sudo ip route add default via 192.168.1.10
+```
+
+You will also have to change the interfaces to make these changes permanent
+```sh
+$ sudo nano /etc/network/interfaces
+```
+
+Replace existing file for the following text.
+
+```plaintext
+# This file describes the network interfaces available on your system
+# and how to activate them. For more information, see interfaces(5).
+
+
+source /etc/network/interfaces.d/*
+
+# The loopback network interface and sw-1 interface
+auto lo eth0 eth1       
+iface lo inet loopback
+
+# sw-dmz interface
+iface eth0 inet static      
+        address 192.168.1.1 
+        netmask 255.255.255.0
+        gateway 192.168.1.10
+
+# sw-outsideNet interface  
+iface eth1 inet static   
+        address 192.168.2.10 
+        netmask 255.255.255.0 
 ```
 
 To test:
 
 ```sh
-$ test command
 $ sudo src
-$ flask run --cert=ssl/cert.pem --key=ssl/key.pem
- 
-```
-
-The expected results are a flask app running in your local host,
-to specify you can change the host or the port to your liking.
-```sh
-$ flask run -h host -p port
+$ flask run -h 192.168.2.10 -p 8000
  
 ```
 If you receive the following message ... then ...
 
 *(explain how to fix some known problem)*
 
-#### Machine 2
+#### Machine 2 - VM DB
 
 This machine runs the Database Server
 
@@ -92,13 +148,36 @@ This machine will be running a database server (PostgreSQL 16).
 To verify:
 
 ```sh
-$ setup command
 $ sudo ifconfig eth0 192.168.0.100/24 up
-root㉿kali)-[~]
-└─# sudo -u postgres psql -d bombappetit
-
-
+$ sudo ip route add default via 192.168.0.10
 ```
+
+You will also have to change the interfaces to make these changes permanent
+```sh
+$ sudo nano /etc/network/interfaces
+```
+
+Replace existing file for the following text.
+
+```plaintext
+# This file describes the network interfaces available on your system
+# and how to activate them. For more information, see interfaces(5).
+
+
+source /etc/network/interfaces.d/*
+
+# The loopback network interface and sw-1 interface
+auto lo eth0      
+iface lo inet loopback
+
+# sw-dmz interface
+iface eth0 inet static      
+        address 192.168.0.100 
+        netmask 255.255.255.0
+        gateway 192.168.0.10 
+```
+
+To Setup the rest of the database VM follow the steps in the guide `Database_Setup.md`.
 
 To test:
 
@@ -108,10 +187,9 @@ $ python3 clear_db.py
 $ python3 init_db.py
  
 ```
+The expected results are a populated database.
 
-The expected results are a postgres database running in your terminal.
-
-#### Machine 3
+#### Machine 3 - VM Client
 
 This machine runs the Client 
 
@@ -120,8 +198,118 @@ This machine will be running Python3.
 To verify:
 
 ```sh
-$ setup command
-$ sudo ifconfig eth0 192.168.0.200/24 up
+$ sudo ifconfig eth0 192.168.2.1/24 up
+```
+
+You will also have to change the interfaces to make these changes permanent
+```sh
+$ sudo nano /etc/network/interfaces
+```
+
+Replace existing file for the following text.
+
+```plaintext
+# This file describes the network interfaces available on your system
+# and how to activate them. For more information, see interfaces(5).
+
+
+source /etc/network/interfaces.d/*
+
+# The loopback network interface and sw-1 interface
+auto lo eth0      
+iface lo inet loopback
+
+# sw-dmz interface
+iface eth0 inet static      
+        address 192.168.2.1
+        netmask 255.255.255.0
+```
+
+To test:
+
+```sh
+$ cd src 
+$ python3 cli.py
+```
+If the error ahead occurs    
+```sh
+from collections import Mapping
+ImportError: cannot import name 'Mapping' from 'collections' (/usr/lib/python3.11/collections/__init__.py)
+The expected result is a CLI asking for a Username.
+```
+go to `File "/home/kali/.local/lib/python3.11/site-packages/prompt_toolkit/styles/from_dict.py"` 
+and change the import line to
+
+```sh
+from collections.abc import Mapping
+```
+
+If everything works correctly the CLI shoud ask your Username.
+
+#### Machine 4 - VM DMZ
+
+This machine runs the Client 
+
+This machine will be running Python3.
+
+To verify:
+```sh
+$ sudo ifconfig eth1 192.168.1.10/24 up
+```
+You will have to change the interfaces and system configs to make these changes permanent
+```sh
+$ sudo nano /etc/network/interfaces
+```
+Replace existing file for the following text.
+```plaintext
+# This file describes the network interfaces available on your system
+# and how to activate them. For more information, see interfaces(5).
+
+
+source /etc/network/interfaces.d/*
+
+# The loopback network interface and sw-1 interface
+auto lo eth0 eth1    
+iface lo inet loopback
+
+# sw-dmz interface
+iface eth0 inet static      
+        address 192.168.0.10
+        netmask 255.255.255.0
+
+# sw-outsideNet interface  
+iface eth1 inet static   
+        address 192.168.1.10 
+        netmask 255.255.255.0 
+```
+```sh
+$ sudo nano /etc/sysctl.conf
+```
+
+Uncomment the following line
+```plaintext
+net.ipv4.ip_forward=1
+```
+
+To make the `iptables` rules persistent, install (select "yes" to save the current rules):
+
+```sh
+$ sudo apt install iptables-persistent
+```
+
+To save the current `iptables` rules, do:
+
+```sh
+# FOR IPv4
+$ sudo sh -c 'iptables-save > /etc/iptables/rules.v4'
+# FOR IPv6
+$ sudo sh -c 'ip6tables-save > /etc/iptables/rules.v6'
+```
+
+To automatically apply the saved `iptables` rules on boot, you need to enable the `netfilter-persistent.service`. Run the following command:
+
+```sh
+$ sudo systemctl enable netfilter-persistent.service
 ```
 
 To test:
