@@ -60,7 +60,7 @@ def populate(session):
     document1 = Document(
         restaurant_name="Burger_King",
         protected_document=json.dumps(document1json),
-        restaurant_public_key='keys/restaurants/bk/public_key.pem',
+        restaurant_public_key='keys/restaurants/Burger_King/public_key.pem',
         user=user1
     )
     session.add(document1)
@@ -72,7 +72,7 @@ def populate(session):
     document2 = Document(
         restaurant_name="McDonalds",
         protected_document=json.dumps(document2json),
-        restaurant_public_key='keys/restaurants/mc/public_key.pem',
+        restaurant_public_key='keys/restaurants/McDonalds/public_key.pem',
         user=user1
     )
     session.add(document2)
@@ -84,7 +84,7 @@ def populate(session):
     document3 = Document(
         restaurant_name="KFC",
         protected_document=json.dumps(document3json),
-        restaurant_public_key='keys/restaurants/kfc/public_key.pem',
+        restaurant_public_key='keys/restaurants/KFC/public_key.pem',
         user=user1
     )
     session.add(document3)
@@ -99,21 +99,21 @@ def populate(session):
 
     document1_user2 = Document(
         restaurant_name="Burger_King",
-        restaurant_public_key='keys/restaurants/bk/public_key.pem',
+        restaurant_public_key='keys/restaurants/Burger_King/public_key.pem',
         user=user2
     )
     session.add(document1_user2)
 
     document2_user2 = Document(
         restaurant_name="McDonalds",
-        restaurant_public_key='keys/restaurants/mc/public_key.pem',
+        restaurant_public_key='keys/restaurants/McDonalds/public_key.pem',
         user=user2
     )
     session.add(document2_user2)
 
     document3_user2 = Document(
         restaurant_name="KFC",
-        restaurant_public_key='keys/restaurants/kfc/public_key.pem',
+        restaurant_public_key='keys/restaurants/KFC/public_key.pem',
         user=user2
     )
     session.add(document3_user2)
@@ -128,7 +128,7 @@ def populate(session):
 
     document1_user3 = Document(
         restaurant_name="Burger_King",
-        restaurant_public_key='keys/restaurants/bk/public_key.pem',
+        restaurant_public_key='keys/restaurants/Burger_King/public_key.pem',
         user=user3
     )
     session.add(document1_user3)
@@ -136,14 +136,14 @@ def populate(session):
 
     document2_user3 = Document(
         restaurant_name="McDonalds",
-        restaurant_public_key='keys/restaurants/mc/public_key.pem',
+        restaurant_public_key='keys/restaurants/McDonalds/public_key.pem',
         user=user3
     )
     session.add(document2_user3)
 
     document3_user3 = Document(
         restaurant_name="KFC",
-        restaurant_public_key='keys/restaurants/kfc/public_key.pem',
+        restaurant_public_key='keys/restaurants/KFC/public_key.pem',
         user=user3
     )
     session.add(document3_user3)
