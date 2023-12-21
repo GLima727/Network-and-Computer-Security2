@@ -58,6 +58,8 @@ Next we have custom instructions for each machine.
 
 #### Overview of the Virtual Machines Network
 
+To create each machine, you will have to clone the previous one. Choose the option Generate New Mac addresses for all network adapters and after the Linked clone.
+
 Follow the configuration procedure below for 4 VMS, VM-DB, VM-FW&GW, VM-API, VM-CLIENT.
 
 We are assuming that VM-DB has an interface `eth0` (connected to `sw-db`), VM-FW&GW has interfaces `eth0` (connected to `sw-db`) and `eth1` (connected to `sw-dmz`).
