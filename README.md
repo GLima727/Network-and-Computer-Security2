@@ -23,7 +23,7 @@ This document presents installation and demonstration instructions.
 
 ## Installation
 
-To see the project in action, it is necessary to setup a virtual environment, with N networks and M machines.  
+To see the project in action, it is necessary to setup a virtual environment, with 3 networks and 4 machines.  
 
 The following diagram shows the networks and machines:
 
@@ -36,23 +36,16 @@ VM CLIENT 1 <-----> VM API ------> VM DB
 All the virtual machines are based on: Linux 64-bit, Kali 2023.3  
 
 [Download](https://www.virtualbox.org/wiki/Downloads) and [install](https://www.kali.org/docs/virtualization/install-virtualbox-guest-vm/) a virtual machine of Kali Linux 2023.3.  
-Clone the base machine to create the other machines.
 
 We strongly recommend downloading the kali [VirtualBox](https://www.kali.org/docs/virtualization/import-premade-virtualbox/) by getting a premade [Image](https://www.kali.org/get-kali/#kali-virtual-machines).
 ### Machine configurations
 
-For each machine, there is an initialization script with the machine name, with prefix `init-` and suffix `.sh`, that installs all the necessary packages and makes all required configurations in the a clean machine.
-
-Inside each machine, use Git to obtain a copy of all the scripts and code.
+Inside the machine you just downloaded, use Git to obtain the code.
 
 ```sh
 $ git clone https://github.com/tecnico-sec/t18-tiago-manuel-guilherme
 ```
 
-
-Next we have custom instructions for each machine.
-
-We begin by adding a brand new Virtual Machine connected with a NAT interface, so that we can clone the git repository.
 Besides cloning the repository we will also require some packages.
 ```sh
 $ sudo apt update
@@ -61,6 +54,7 @@ $ pip install -r requirements.txt
 ```
 
 After this is done, we can start cloning and creating other Virtual Machines, one for the API, other for the Database, the FW & GW and finally one for the Client.
+Next we have custom instructions for each machine.
 
 #### Overview of the Virtual Machines Network
 
