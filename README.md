@@ -27,9 +27,7 @@ To see the project in action, it is necessary to setup a virtual environment, wi
 
 The following diagram shows the networks and machines:
 
-*(include a text-based or an image-based diagram)*
-
-VM CLIENT 1 <-----> VM API ------> VM DB
+!(img/sirs.png)
 
 ### Prerequisites
 
