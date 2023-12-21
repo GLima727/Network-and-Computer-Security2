@@ -38,7 +38,7 @@ All the virtual machines are based on: Linux 64-bit, Kali 2023.3
 [Download](https://www.virtualbox.org/wiki/Downloads) and [install](https://www.kali.org/docs/virtualization/install-virtualbox-guest-vm/) a virtual machine of Kali Linux 2023.3.  
 Clone the base machine to create the other machines.
 
-You can also Download kali [VirtualBox](https://www.kali.org/docs/virtualization/import-premade-virtualbox/) by getting a premade [Image](https://www.kali.org/get-kali/#kali-virtual-machines).
+We strongly recommend downloading the kali [VirtualBox](https://www.kali.org/docs/virtualization/import-premade-virtualbox/) by getting a premade [Image](https://www.kali.org/get-kali/#kali-virtual-machines).
 ### Machine configurations
 
 For each machine, there is an initialization script with the machine name, with prefix `init-` and suffix `.sh`, that installs all the necessary packages and makes all required configurations in the a clean machine.
@@ -60,13 +60,13 @@ $ sudo apt install ufw
 $ pip install -r requirements.txt
 ```
 
-After this is done, we can start cloning and creating other Virtual Machines, one for the API, other for the Database, the DMZ and finally one for the Client.
+After this is done, we can start cloning and creating other Virtual Machines, one for the API, other for the Database, the FW & GW and finally one for the Client.
 
 #### Overview of the Virtual Machines Network
 
-Follow the configuration procedure below for 4 VMS, VM-DB, VM-DMZ, VM-API, VM-CLIENT.
+Follow the configuration procedure below for 4 VMS, VM-DB, VM-FW&GW, VM-API, VM-CLIENT.
 
-We are assuming that VM-DB has an interface `eth0` (connected to `sw-db`), VM-DMZ has interfaces `eth0` (connected to `sw-db`) and `eth1` (connected to `sw-dmz`).
+We are assuming that VM-DB has an interface `eth0` (connected to `sw-db`), VM-FW&GW has interfaces `eth0` (connected to `sw-db`) and `eth1` (connected to `sw-dmz`).
 
 We are assuming that VM-Client has an interface `eth0` (connected to `sw-outsideNet`), VM-API has interfaces `eth0` (connected to `sw-dmz`) and `eth1` (connected to `sw-outsideNet`).
 
@@ -75,12 +75,12 @@ These `eth...` values are the network interface names and are automatically assi
 
 - For the Client VM, the mapping is simple:
   - `eth0` is connected to `sw-outsideNet`
-- For the API DB, the mapping is similar:
+- For the DB VM, the mapping is similar:
   - `eth0` is connected to `sw-db`
 - For the API VM, the mapping is a bit more elaborate:
   - `eth0` is connected to `sw-dmz`
   - `eth1` is connected to `sw-outsideNet`
-- Finally for the DMZ VM, the mapping is:
+- Finally for the FW & GW VM, the mapping is:
   - `eth0` is connected to `sw-db`
   - `eth1` is connected to `sw-dmz`
 
@@ -88,9 +88,8 @@ These `eth...` values are the network interface names and are automatically assi
 
 This machine runs the Server API.
 
-*(describe what kind of software runs on this machine, e.g. a database server (PostgreSQL 16.1))*
-
 This machine will be running Flask 3.0.0.
+
 To verify:
 
 ```sh
@@ -134,11 +133,8 @@ To test:
 ```sh
 $ sudo src
 $ flask run -h 192.168.2.10 -p 8000
- 
 ```
-If you receive the following message ... then ...
-
-*(explain how to fix some known problem)*
+The expected results are a flask server running.
 
 #### Machine 2 - VM DB
 
@@ -166,11 +162,11 @@ Replace existing file for the following text.
 
 source /etc/network/interfaces.d/*
 
-# The loopback network interface and sw-1 interface
+# The loopback network interface and sw interface
 auto lo eth0      
 iface lo inet loopback
 
-# sw-dmz interface
+# sw-db interface
 iface eth0 inet static      
         address 192.168.0.100 
         netmask 255.255.255.0
@@ -185,10 +181,17 @@ To test:
 $ cd src 
 $ python3 clear_db.py
 $ python3 init_db.py
- 
 ```
 The expected results are a populated database.
 
+If you want to access the database you can run:
+```sh
+$ sudo -u postgres psql 
+```
+And inside postgres to see for example all users you can run the following query:
+```sh
+SELECT * FROM users_info; 
+```
 #### Machine 3 - VM Client
 
 This machine runs the Client 
@@ -215,11 +218,11 @@ Replace existing file for the following text.
 
 source /etc/network/interfaces.d/*
 
-# The loopback network interface and sw-1 interface
+# The loopback network interface and sw interface
 auto lo eth0      
 iface lo inet loopback
 
-# sw-dmz interface
+# sw-outsideNet interface
 iface eth0 inet static      
         address 192.168.2.1
         netmask 255.255.255.0
@@ -246,17 +249,17 @@ from collections.abc import Mapping
 
 If everything works correctly the CLI shoud ask your Username.
 
-#### Machine 4 - VM DMZ
+#### Machine 4 - VM FW&GW
 
-This machine runs the Client 
+This machine runs the Firewall and is the Gateway between the DMZ network and the Database.
 
-This machine will be running Python3.
 
 To verify:
 ```sh
+$ sudo ifconfig eth0 192.168.0.10/24 up
 $ sudo ifconfig eth1 192.168.1.10/24 up
 ```
-You will have to change the interfaces and system configs to make these changes permanent
+You will have to change the interfaces and system configs to make these changes permanent.
 ```sh
 $ sudo nano /etc/network/interfaces
 ```
@@ -268,16 +271,16 @@ Replace existing file for the following text.
 
 source /etc/network/interfaces.d/*
 
-# The loopback network interface and sw-1 interface
+# The loopback network interface and sw interface
 auto lo eth0 eth1    
 iface lo inet loopback
 
-# sw-dmz interface
+# sw-db interface
 iface eth0 inet static      
         address 192.168.0.10
         netmask 255.255.255.0
 
-# sw-outsideNet interface  
+# sw-dmz interface  
 iface eth1 inet static   
         address 192.168.1.10 
         netmask 255.255.255.0 
@@ -312,16 +315,6 @@ To automatically apply the saved `iptables` rules on boot, you need to enable th
 $ sudo systemctl enable netfilter-persistent.service
 ```
 
-To test:
-
-```sh
-$ cd src 
-$ python3 cli.py
-```
-
-The expected result is a CLI asking for a Username.
-
-
 ## Demonstration
 
 Now that all the networks and machines are up and running, ...
@@ -342,13 +335,17 @@ This concludes the demonstration.
 
 ### Links to Used Tools and Libraries
 
-- [Java 11.0.16.1](https://openjdk.java.net/)
-- [Maven 3.9.5](https://maven.apache.org/)
+- [Flask](https://flask.palletsprojects.com/en/3.0.x/)
+- [SQLalchemy](https://www.sqlalchemy.org/)
 - ...
 
 ### Versioning
 
-We use [SemVer](http://semver.org/) for versioning.  
+We use a `requirements.txt` file for versioning.  
+To download all requirements use:
+```sh
+pip install -r requirements.txt
+```
 
 ### License
 
