@@ -114,7 +114,32 @@ iface eth1 inet static
         address 192.168.2.10 
         netmask 255.255.255.0 
 ```
+#####To setup the firewall of the API VM:
+```sh
+$ sudo ufw default deny incoming
+$ sudo ufw default deny outgoing
+```
+Allow incoming HTTPS traffic on eth1:
+```sh
+$ sudo ufw allow in on eth1 to any port 443
+```
 
+Allow outgoing HTTPS traffic on eth1:
+```sh
+sudo ufw allow out on eth1 to any port 443
+```
+Allow incoming traffic from 192.168.0.100:
+```sh
+sudo ufw allow in from 192.168.0.100
+```
+Allow outgoing traffic to 192.168.0.100:
+```sh
+sudo ufw allow out to 192.168.0.100
+```
+And finally:
+```sh
+sudo ufw enable
+```
 To test, only run this after all VMs have been configured and make sure that you run the Database commands first:
 
 ```sh
@@ -274,8 +299,8 @@ iface eth1 inet static
 ```
 
 Run the following command:
-```
-$ sysctl net.ipv4.ip_forward=1
+```sh
+$ sudo sysctl net.ipv4.ip_forward=1
 ```
 
 
