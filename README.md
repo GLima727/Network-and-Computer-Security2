@@ -10,7 +10,7 @@
 | 99077  |  Guilherme Lima   | <https://github.com/GLima727>    | <mailto:guilhermegutierrez727@tecnico.ulisboa.pt>     |
 | 99125  |   Tiago Caldas    | <https://github.com/caldas479>   | <mailto:tiago.rodrigues.caldas@tecnico.ulisboa.pt>    |
 
-![Alice](img/ManuelAlbino.png) ![Bob](img/GuilhermeLima.png) ![Charlie](img/TiagoCaldas.png)
+![Manuel](img/ManuelAlbino.png) ![Guilherme](img/GuilhermeLima.png) ![Tiago](img/TiagoCaldas.png)
 
 ## Contents
 
@@ -27,7 +27,7 @@ To see the project in action, it is necessary to setup a virtual environment, wi
 
 The following diagram shows the networks and machines:
 
-!(img/sirs.png)
+![net_diagram](img/sirs.png)
 
 ### Prerequisites
 
