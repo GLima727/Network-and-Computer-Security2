@@ -5,7 +5,7 @@ import connection_interface
 from PyInquirer import prompt, Separator
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
-from security_library.algos import generate_signature, verify_signature, encrypt_with_public_key
+from security_library.algos import generate_signature, verify_signature, encrypt_with_public_key, check_timestamp
 from security_library.secure_documents import unprotect_json, check_json
 
 
@@ -30,41 +30,53 @@ class ReviewValidator(Validator):
 
 def list_users():
     users = connection_interface.listUsers()
-    user_list = []
-    for user in users:
-        user_list += [user["User Name"] ,]
-    return user_list
+    if check_timestamp(users["timestamp"]):
+        user_list = []
+        for user in users["Users"]:
+            user_list += [user["User Name"] ,]
+        return user_list
+    else:
+        print("Server response failed freshness. Try Again")
 
 def get_restaurants():
     json_object = connection_interface.vouchers()
-    if json_object is not None:
-        for obj in json_object:
-            global restaurants
-            if obj["Restaurant Name"] and obj["Restaurant Name"] not in restaurants:
-                restaurants += [obj["Restaurant Name"] ,]
+    if check_timestamp(json_object["timestamp"]):
+        if json_object is not None:
+            for obj in json_object["documents"]:
+                global restaurants
+                if obj["Restaurant Name"] and obj["Restaurant Name"] not in restaurants:
+                    restaurants += [obj["Restaurant Name"] ,]
+    else:
+        print("Server response failed freshness. Try Again")
 
 def get_vouchers():
     json_object = connection_interface.vouchers()
 
     vouchers = []
-    if json_object is not None:
-        for obj in json_object:
-            voucher = []
-            if obj["Text"] is not None:
-                obj_text = json.loads(obj['Text'])
-                if "restaurantInfo" in obj_text and "mealVoucher" in obj_text["restaurantInfo"]:
-                    voucher += [obj["Restaurant Name"] + ":" ,]
-                    key = f'keys/users/{who}/private_key.pem'
-                    restaurant_pu = connection_interface.requestRestaurantPublicKey(obj["Restaurant Name"])
-                    if not check_json(obj_text, restaurant_pu):
-                        print("Data is not authentic!")
-                        return
-                    
-                    unprotected_data = unprotect_json(obj_text, key)
-                    voucher += [unprotected_data["restaurantInfo"]["mealVoucher"]["code"] + ": " + unprotected_data["restaurantInfo"]["mealVoucher"]["description"] ,]
+    if check_timestamp(json_object["timestamp"]):
+        if json_object is not None:
+            for obj in json_object["documents"]:
+                voucher = []
+                if obj["Text"] is not None:
+                    obj_text = json.loads(obj['Text'])
+                    if "restaurantInfo" in obj_text and "mealVoucher" in obj_text["restaurantInfo"]:
+                        voucher += [obj["Restaurant Name"] + ":" ,]
+                        key = f'keys/users/{who}/private_key.pem'
+                        restaurant_pu = connection_interface.requestRestaurantPublicKey(obj["Restaurant Name"])
+                        if not check_timestamp(restaurant_pu["timestamp"]):
+                            print("Server response failed freshness. Try Again")
+                            return
+                        if not check_json(obj_text, restaurant_pu["RPK"]):
+                            print("Data is not authentic!")
+                            return
+                        
+                        unprotected_data = unprotect_json(obj_text, key)
+                        voucher += [unprotected_data["restaurantInfo"]["mealVoucher"]["code"] + ": " + unprotected_data["restaurantInfo"]["mealVoucher"]["description"] ,]
 
-                vouchers += [voucher ,]
-        return vouchers
+                    vouchers += [voucher ,]
+            return vouchers
+    else:
+        print("Server response failed freshness. Try Again")
 
 def login():
     questions = [
@@ -85,7 +97,7 @@ def login():
     print("Logging in ...")
     response = connection_interface.login(answers["username"], answers["password"])
 
-    if response.status_code == 200:
+    if response.status_code == 200 and check_timestamp(response.json()["timestamp"]):
         print("Welcome, {}".format(answers["username"]))
         global who 
         who = answers["username"]
@@ -184,9 +196,12 @@ def review_restaurant():
     signature = generate_signature(json.dumps(rev),key)
     
     response = connection_interface.review(answers["restaurant"], rev ,signature)
-    
-    print(response["message"])
-    print()
+
+    if check_timestamp(response["timestamp"]):
+        print(response["message"])
+        print()
+    else:
+        print("Server response failed freshness. Try Again")
 
 def transfer_voucher():
     users = list_users()
@@ -225,19 +240,25 @@ def transfer_voucher():
 
     user_ku = connection_interface.requestUserPublicKey(answers["User"])
 
-    key = f'keys/users/{who}/private_key.pem'
+    if check_timestamp(user_ku["timestamp"]):
 
-    for voucher in vouchers:
-        if voucher[0] in answers["transferredVoucher"]:
-            correct_voucher = voucher[1].split(':')
-            voucher_obj = {"code": correct_voucher[0], "description": correct_voucher[1]}
-            protected_voucher = encrypt_with_public_key(voucher_obj, user_ku)
-            signature = generate_signature(json.dumps(protected_voucher.hex()), key)
+        key = f'keys/users/{who}/private_key.pem'
 
-            response = connection_interface.transfer_voucher(voucher[0][:-1],protected_voucher.hex(),answers["User"], signature)
-            print(response["message"])
-            print()
+        for voucher in vouchers:
+            if voucher[0] in answers["transferredVoucher"]:
+                correct_voucher = voucher[1].split(':')
+                voucher_obj = {"code": correct_voucher[0], "description": correct_voucher[1]}
+                protected_voucher = encrypt_with_public_key(voucher_obj, user_ku["PK"])
+                signature = generate_signature(json.dumps(protected_voucher.hex()), key)
 
+                response = connection_interface.transfer_voucher(voucher[0][:-1],protected_voucher.hex(),answers["User"], signature)
+                if response["timestamp"]:
+                    print(response["message"])
+                    print()
+                else:
+                    print("Server response failed freshness. Try Again")
+    else:
+        print("Server response failed freshness. Try Again")
 
 def use_voucher():
     vouchers = get_vouchers()
@@ -268,8 +289,11 @@ def use_voucher():
         if restaurant in answers["usedVoucher"]:
             restaurant = restaurant[:-1]
             response = connection_interface.use_voucher(restaurant)
-            print(response["message"])
-            print()
+            if check_timestamp(response["timestamp"]):
+                print(response["message"])
+                print()
+            else:
+                print("Server response failed freshness. Try Again")
 
 def view_reviews():
     questions = [
@@ -284,17 +308,20 @@ def view_reviews():
     answers = prompt(questions, style=custom_style_2)
 
     response = connection_interface.listReviews(answers["restaurant"])
-    for doc in response:
-        rev = json.loads(doc["Review"])
-        signature = doc["Signature"]
+    if check_timestamp(response["timestamp"]):
+        for doc in response["reviews"]:
+            rev = json.loads(doc["Review"])
+            signature = doc["Signature"]
 
-        if verify_signature(signature, rev, doc["Pu"]):
-            print(doc["User"] + " Review: ")
-            print("\tStars: " + str(rev["Star"]))
-            print("\tDescription: " + rev["Description"])
-            print()
-        else:
-            print(doc["User"] + " Review not authentic!")
+            if verify_signature(signature, rev, doc["Pu"]):
+                print(doc["User"] + " Review: ")
+                print("\tStars: " + str(rev["Star"]))
+                print("\tDescription: " + rev["Description"])
+                print()
+            else:
+                print(doc["User"] + " Review not authentic!")
+    else:
+        print("Server response failed freshness. Try Again")
 
 if __name__ == "__main__":
     

@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives import hashes
 
 import json
 
-THRESHOLD = 3600
+THRESHOLD = 2
 
 def generate_RSA(who):
     """Generate RSA key pair for encryption and decryption.
@@ -233,3 +233,16 @@ def decrypt_with_private_key(ciphertext, private_key_path):
     # Convert the decrypted data to a JSON object
     json_object = json.loads(decrypted_data.decode('utf-8'))
     return json_object
+
+def create_timestamp():
+    return json.dumps(datetime.now().isoformat())
+
+def check_timestamp(timestamp_old):
+    timestamp_now = datetime.now()
+
+    if (timestamp_now - datetime.fromisoformat(json.loads(timestamp_old))).total_seconds() > THRESHOLD:
+       print(f"The Freshness verification failed. The message is not authentic")
+       return False
+    else:
+       print("Freshness was successfully verified")
+       return True
