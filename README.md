@@ -62,9 +62,11 @@ To create each machine, you will have to clone the previous one. Choose the opti
 
 Follow the configuration procedure below for 4 VMS, VM-DB, VM-FW&GW, VM-API, VM-CLIENT.
 
-We are assuming that VM-DB has an interface `eth0` (connected to `sw-db`), VM-FW&GW has interfaces `eth0` (connected to `sw-db`) and `eth1` (connected to `sw-dmz`).
-
-We are assuming that VM-Client has an interface `eth0` (connected to `sw-outsideNet`), VM-API has interfaces `eth0` (connected to `sw-dmz`) and `eth1` (connected to `sw-outsideNet`).
+We are assuming that:
+VM-DB has an interface `eth0` (connected to `sw-db`).
+VM-FW&GW has interfaces `eth0` (connected to `sw-db`) and `eth1` (connected to `sw-dmz`).
+VM-Client has an interface `eth0` (connected to `sw-outsideNet`).
+VM-API has interfaces `eth0` (connected to `sw-dmz`) and `eth1` (connected to `sw-outsideNet`).
 
 
 These `eth...` values are the network interface names and are automatically assigned by the operating system, so they may be different in your case.
