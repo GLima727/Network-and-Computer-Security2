@@ -1,25 +1,19 @@
 # C18 BombAppetit Project Report
 ## 1. Introduction
 
-(_Provide a brief overview of your project, including the business scenario and the main components: secure documents, infrastructure, and security challenge._)
-
 BombAppetit is a system where Users can explore a variety of restaurants and manage the vouchers that they own for each one respectively. They should be able to use or transfer their vouchers to another User of their choosing.
 
 These vouchers will be stored in secure documents, that prevents other User's from accessing a voucher that doesn't belong to them.
 The documents will also have the menu for the restaurant protected in a way that allows Users to be certain that it hasn't been tampered with.
 
 Each user can also write a review for a restaurant and read other User's reviews and all reviews are authenticated by the User that wrote them.
-(_Include a structural diagram, in UML or other standard notation._)
+
 
 ## 2. Project Development
 
 ### 2.1. Secure Document Format
 
 #### 2.1.1. Design
-
-(_Outline the design of your custom cryptographic library and the rationale behind your design choices, focusing on how it addresses the specific needs of your chosen business scenario._)
-
-(_Include a complete example of your data format, with the designed protections._)
 
 To implement this project we decided to use Python. Despite considering using Java, we opted for Python since we were already familiar with this language when working with Flask and web servers and databases.
 
@@ -68,10 +62,6 @@ The Signature is created by the restaurant Private Key to prove it's integrity.
 
 #### 2.1.2. Implementation
 
-(_Detail the implementation process, including the programming language and cryptographic libraries used._)
-
-(_Include challenges faced and how they were overcome._)
-
 We used the `cryptography` library in python to make the algorithms that encrypt, decrypt and verify the documents. These files lie in src/security_library/algos.py. Since the code provided by the teachers of the class was written in Java we couldn't base our work on what we had done in the practical lectures, however, python was not very hard to deal with.
 
 For the API we used Flask with SQLAlchemy to connect to the PostgreSQL Database we used. We used this libraries and frameworks because we were confortable with them.
@@ -88,10 +78,6 @@ For the database using Postgres was quite the challenge since we had to configur
 
 #### 2.2.1. Network and Machine Setup
 
-(_Provide a brief description of the built infrastructure._)
-
-(_Justify the choice of technologies for each server._)
-
 Our built infrastructure consists of 4 Virtual machines.
 The VM that runs the Database server is only connected to the Firewall and Gateway VM for improved security, and this FW&GW VM will then connect to the API VM that runs the flask app to make the link to the database.
 Finally the Client VM will only be connected to the API VM that runs the application.
@@ -104,10 +90,6 @@ For our CLI, we used the library PyInquirer considering Python was the language 
 
 #### 2.2.2. Server Communication Security
 
-(_Discuss how server communications were secured, including the secure channel solutions implemented and any challenges encountered._)
-
-(_Explain what keys exist at the start and how are they distributed?_)
-
 The communication between the Database Server and the Flask application has the following security measures:
 - A layer of security in the form of a Firewall and Gateway Virtual Machine that acts as a middle man to prevent the API VM and the DB VM to communicate directly.
 - The Firewall makes sure to block any communication to the Database that is not from the FW&GW VM IP address.
@@ -118,7 +100,6 @@ The communication between the Database Server and the Flask application has the 
 
 #### 2.3.1. Challenge Overview
 
-(_Describe the new requirements introduced in the security challenge and how they impacted your original design._)
 With the security challenge our project was introduced to reviews written by Users. These reviews can be read by any User and they must be able to verify it's authenticity.
 
 The vouchers would now be tied to specific Users, with the option of being used or transfered to another User. 
@@ -126,10 +107,6 @@ The vouchers would now be tied to specific Users, with the option of being used 
 Since each user still only has its own keys, some dynamic key distribution had to be implemented.
 
 #### 2.3.2. Attacker Model
-
-(_Define who is fully trusted, partially trusted, or untrusted._)
-
-(_Define how powerful the attacker is, with capabilities and limitations, i.e., what can he do and what he cannot do_)
 
 An attacker using Spoofing could not fullfil his attack considering every communication packet is protected and encrypted by TLS.
 
@@ -141,26 +118,11 @@ An attacker using Spoofing could not fullfil his attack considering every commun
 
 ## 3. Conclusion
 
-(_State the main achievements of your work._)
-Our project managed to create a fully functioning connection between a Database Server and a Flask application with high levels of security including https, firewall and Gateway.
-
-(_Describe which requirements were satisfied, partially satisfied, or not satisfied; with a brief justification for each one._)
-
 We managed to ensure Integrity of every Restaurant document with a Signature generated with the Restaurant's `Private key`.
 The vouchers were sucessfully protected with the belonging User's `Public key` to ensure that only they can use it or transfer it.
-The transfer was sucessfull by ###
-
-(_Identify possible enhancements in the future._)
-
-For improvements we could provide 
-(_Offer a concluding statement, emphasizing the value of the project experience._)
 
 This project, despite the many difficultys, showed itself to be very rewarding and valuable.
 For the first time we found ourselves working with databases, networks, security and web applications, all for the same project, which made us strategize and grow as both students and programmers.
-
-## 4. Bibliography
-
-(_Present bibliographic references, with clickable links. Always include at least the authors, title, "where published", and year._)
 
 ----
 END OF REPORT
