@@ -1,5 +1,6 @@
 from flask import Blueprint
 from .controllers import (
+    keys_controller,
     login_controller,
     documents_controller,
     review_controller,
@@ -48,3 +49,7 @@ def transfer_voucher():
 @app.route('/restaurant', methods=['GET'])
 def restaurant():
     return restaurant_controller()
+
+@app.route('/keys', methods=['GET'])
+def keys():
+    return keys_controller()

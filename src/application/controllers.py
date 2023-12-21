@@ -2,7 +2,7 @@ import copy
 import json
 from flask import jsonify, request, session
 
-from src.security_library.algos import verify_signature, generate_signature, check_timestamp, create_timestamp
+from src.security_library.algos import read_key, verify_signature, generate_signature, check_timestamp, create_timestamp
 from ..bd_session import Document, User, Session
 
 #Base = declarative_base()
@@ -28,6 +28,27 @@ def login_controller():
         return jsonify({'message': 'Login successful!', 'timestamp' : timestamp}), 200
     else:
         return jsonify({'message': 'Login failed! Invalid credentials.', 'timestamp' : timestamp}), 401
+    
+def keys_controller():
+    timestamp = create_timestamp()
+    data = request.get_json()
+    if not data or 'timestamp' not in data:
+        return jsonify({'message': 'Invalid request. Provide timestamp in JSON.', 'timestamp' : timestamp}), 400
+    
+    if not check_timestamp(data.get('timestamp')):
+        return jsonify({'message': 'Invalid request. Request is not fresh, either you are doing a Reply Attack or there\'s a bad connection.', 'timestamp' : timestamp}), 418
+
+    logged_in_user = session.get('logged_in_user')
+    if logged_in_user:
+        keys_path = db_session.query(User.public_key).all()
+        keys = []
+        for path in keys_path:    
+            keys += [{'val': read_key(path[0]), 'path': path[0]}]
+
+        timestamp = create_timestamp()
+        return jsonify({"keys": keys, "timestamp" : timestamp}) ,200
+    
+    return jsonify({"message": "User not logged.", "timestamp" : timestamp}), 404
 
 def documents_controller():
     timestamp = create_timestamp()

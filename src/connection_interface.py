@@ -17,6 +17,12 @@ def login(username, password):
     response = s.post(link + "/login", json=data, verify=False)
     return response
 
+def keys():
+    timestamp = create_timestamp()
+    data = {"timestamp" : timestamp}
+    response = s.get(link + '/keys',  json=data,verify=False)
+    return response.json()
+
 def vouchers():
     timestamp = create_timestamp()
     headers = {'Accept': 'application/json'}

@@ -5,7 +5,7 @@ import connection_interface
 from PyInquirer import prompt, Separator
 from prompt_toolkit.validation import Validator, ValidationError
 from examples import custom_style_2
-from security_library.algos import generate_signature, verify_signature, encrypt_with_public_key, check_timestamp
+from security_library.algos import generate_signature, verify_signature, encrypt_with_public_key, check_timestamp, write_key_to_file
 from security_library.secure_documents import unprotect_json, check_json
 
 
@@ -48,6 +48,13 @@ def get_restaurants():
                     restaurants += [obj["Restaurant Name"] ,]
     else:
         print("Server response failed freshness. Try Again")
+
+def get_users_keys():
+    json_object = connection_interface.keys()
+    if check_timestamp(json_object["timestamp"]):
+        if json_object is not None:
+            for key in json_object["keys"]:
+                write_key_to_file(key["val"],key["path"])
 
 def get_vouchers():
     json_object = connection_interface.vouchers()
@@ -323,6 +330,7 @@ def view_reviews():
     else:
         print("Server response failed freshness. Try Again")
 
+
 if __name__ == "__main__":
     
     result = login()
@@ -330,6 +338,7 @@ if __name__ == "__main__":
         result = login()
     if result == 200:
         get_restaurants()
+        get_users_keys() #DKD
         answer = options()
         while (answer == 1):
             input("Press Enter to continue")

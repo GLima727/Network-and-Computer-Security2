@@ -246,3 +246,20 @@ def check_timestamp(timestamp_old):
     else:
        print("Freshness was successfully verified")
        return True
+    
+def write_key_to_file(serialized_key, file_path):
+    key_bytes = serialized_key.encode('utf-8')
+    with open(file_path, 'wb') as file:
+        file.write(key_bytes)
+
+def read_key(file_path):
+    with open(file_path, 'rb') as file:
+        rsa_key = serialization.load_pem_public_key(file.read(), backend=default_backend())
+
+    # Serialize the RSA key to PEM format
+    serialized_key = rsa_key.public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    return serialized_key.decode('utf-8')
+
