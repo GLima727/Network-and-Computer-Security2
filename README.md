@@ -117,11 +117,11 @@ iface eth1 inet static
         netmask 255.255.255.0 
 ```
 
-To test:
+To test, only run this after all VMs have been configured:
 
 ```sh
 $ cd src
-$ flask run -h 192.168.2.10 -p 8000
+$ flask run -h 192.168.2.10 -p 8000 --cert=ssl/server.crt --key=ssl/server.key
 ```
 The expected results are a flask server running.
 
@@ -164,7 +164,7 @@ iface eth0 inet static
 
 To Setup the rest of the database VM follow the steps in the guide `Database_Setup.md`.
 
-To test:
+To test, only run this after all VMs have been configured:
 
 ```sh
 $ cd src 
@@ -217,7 +217,7 @@ iface eth0 inet static
         netmask 255.255.255.0
 ```
 
-To test:
+To test, only run this after all VMs have been configured:
 
 ```sh
 $ cd src 
