@@ -120,7 +120,7 @@ iface eth1 inet static
 To test:
 
 ```sh
-$ sudo src
+$ cd src
 $ flask run -h 192.168.2.10 -p 8000
 ```
 The expected results are a flask server running.
