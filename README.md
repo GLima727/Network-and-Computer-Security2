@@ -272,6 +272,14 @@ iface eth1 inet static
         address 192.168.1.10 
         netmask 255.255.255.0 
 ```
+
+Run the following command:
+```
+$ sysctl net.ipv4.ip_forward=1
+```
+
+
+Open sysctl.conf with a text editor
 ```sh
 $ sudo nano /etc/sysctl.conf
 ```
