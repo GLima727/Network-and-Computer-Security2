@@ -73,19 +73,6 @@ We are assuming that:
 - VM-API has interfaces `eth0` (connected to `sw-dmz`) and `eth1` (connected to `sw-outsideNet`).
 
 
-These `eth...` values are the network interface names and are automatically assigned by the operating system, so they may be different in your case.
-
-- For the Client VM, the mapping is simple:
-  - `eth0` is connected to `sw-outsideNet`
-- For the DB VM, the mapping is similar:
-  - `eth0` is connected to `sw-db`
-- For the API VM, the mapping is a bit more elaborate:
-  - `eth0` is connected to `sw-dmz`
-  - `eth1` is connected to `sw-outsideNet`
-- Finally for the FW & GW VM, the mapping is:
-  - `eth0` is connected to `sw-db`
-  - `eth1` is connected to `sw-dmz`
-
 #### Machine 1 - VM API
 
 This machine runs the Server API.
