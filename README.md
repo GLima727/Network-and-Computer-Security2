@@ -119,7 +119,7 @@ To test, only run this after all VMs have been configured and make sure that you
 
 ```sh
 $ cd src
-$ flask run -h 192.168.2.10 -p 8000 --cert=ssl/server.crt --key=ssl/server.key
+$ flask run -h 192.168.2.10 -p 443 --cert=ssl/server.crt --key=ssl/server.key
 ```
 The expected results are a flask server running.
 
