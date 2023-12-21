@@ -117,7 +117,7 @@ iface eth1 inet static
         netmask 255.255.255.0 
 ```
 
-To test, only run this after all VMs have been configured:
+To test, only run this after all VMs have been configured and make sure that you run the Database commands first:
 
 ```sh
 $ cd src
@@ -164,7 +164,7 @@ iface eth0 inet static
 
 To Setup the rest of the database VM follow the steps in the guide `Database_Setup.md`.
 
-To test, only run this after all VMs have been configured:
+To test, only run this after all VMs have been configured and make sure you run this before you run the application:
 
 ```sh
 $ cd src 
