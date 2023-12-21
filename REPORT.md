@@ -112,9 +112,13 @@ An attacker using Spoofing could not fullfil his attack considering every commun
 
 #### 2.3.3. Solution Design and Implementation
 
-(_Explain how your team redesigned and extended the solution to meet the security challenge, including key distribution and other security measures._)
+To allow key distribution we allowed the user that logs in to receive all the public keys from the other users and restaurants and than they could read them. 
 
-(_Identify communication entities and the messages they exchange with a UML sequence or collaboration diagram._)  
+So that the user could say that the reviews were authentic we made them verify the signature that the other user had made, this seemed the best strategy to us as our application doesn't require full confidentiality but more availability and trust and that was our thinking throughout the whole design.
+
+When the vouchers were transferred we also implemented a security feat that allowed the server to check the signature of the user that sended and then updated the database.
+
+To further secure our application every request and response sends a timestamp and that timestamp is verified each time.
 
 ## 3. Conclusion
 
