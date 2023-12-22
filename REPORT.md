@@ -67,7 +67,7 @@ We used the `cryptography` library in python to make the algorithms that encrypt
 For the API we used Flask with SQLAlchemy to connect to the PostgreSQL Database we used. We used this libraries and frameworks because we were confortable with them.
 One challenge faced was enabling https in Flask, as we needed a certification file and a key file. 
 
-For the client we used a library that we weren't familiar but quickly got, `PyInquirer` library, this allows to build easy interactive command line interfaces. For the client to connect to the API itself we used the `requests` library.
+For the client we used a library that we weren't familiar but quickly got, `PyInquirer` library, it allowed us to build an easy interactive command line interface. For the client to connect to the API itself we used the `requests` library.
 
 For the database using PostgreSQL was quite the challenge since we had to configure a lot of files to make the ips of every VM work, but after this was all done everything worked quite smoothly.
 
