@@ -1,7 +1,7 @@
 # C18 BombAppetit Project Report
 ## 1. Introduction
 
-BombAppetit is a system where Users can explore a variety of restaurants and manage the vouchers that they own for each one respectively. They should be able to use or transfer their vouchers to another User of their choosing.
+BombAppetit is a system where Users can explore a variety of restaurants and manage the vouchers that they own for each one. They should be able to use or transfer their vouchers to another User of their choosing.
 
 These vouchers will be stored in secure documents, that prevents other User's from accessing a voucher that doesn't belong to them.
 The documents will also have the menu for the restaurant protected in a way that allows Users to be certain that it hasn't been tampered with.
@@ -108,25 +108,38 @@ Since each user still only has its own keys, some dynamic key distribution had t
 
 #### 2.3.2. Attacker Model
 
-An attacker using Spoofing could not fullfil his attack considering every communication packet is protected and encrypted by TLS.
+Spoofing --> an atacker could not fullfil his attack considering every communication packet is protected and encrypted by TLS.
+
+Data Tampering --> if the document with the voucher or the review is tampered, our application will handle this with integrity checks.
+
+Replay Attacks --> attackers might capture and replay valid requests to the server to perform unauthorized actions. We relay on timestamps to mitigate these.
 
 #### 2.3.3. Solution Design and Implementation
 
-To allow key distribution we allowed the user that logs in to receive all the public keys from the other users and restaurants and than they could read them. 
+To handle key distribution, when the user logs in, the server sends him all users' public keys, and the client stores them locally. 
 
-So that the user could say that the reviews were authentic we made them verify the signature that the other user had made, this seemed the best strategy to us as our application doesn't require full confidentiality but more availability and trust and that was our thinking throughout the whole design.
+To make sure the user can verify that the reviews were authentic:
+- When a user reviews a restaurant, the document with the review is signed by the author.
+- When a user wants to see the reviews from a restaurant, the client side will verify all review signatures with the respective author's public key.
 
-When the vouchers were transferred we also implemented a security feat that allowed the server to check the signature of the user that sended and then updated the database.
+This logic could only be implemented due to our key distribution mechanism, as before the Security Challenge, the users didn't know other's public keys.
 
-To further secure our application every request and response sends a timestamp and that timestamp is verified each time.
+This seemed the best strategy to us as our application doesn't require full confidentiality but more availability and trust and that was our thinking throughout the whole design.
+
+When the vouchers were transferred we also implemented a security feature that allows the server to check the signature of the user that sent the voucher, and then updates the database.
+
+To further secure our application, every request and response sends a timestamp and that timestamp is verified each time. The time window for the timestamp to be valid is 2 seconds, an arbirtrary value that was chosen but makes sure to prevent any sort of replay attack.
 
 ## 3. Conclusion
 
 We managed to ensure Integrity of every Restaurant document with a Signature generated with the Restaurant's `Private key`.
 The vouchers were sucessfully protected with the belonging User's `Public key` to ensure that only they can use it or transfer it.
 
+Even though we believe our project is very sucessful, there is always room for improvements. We could have made Exceptions for various problems that can occur. The reviews could've been written in the document itself, this however always comes with an efficiency cost so it's up for the developers to know what's best.
+
 This project, despite the many difficultys, showed itself to be very rewarding and valuable.
 For the first time we found ourselves working with databases, networks, security and web applications, all for the same project, which made us strategize and grow as both students and programmers.
+
 
 ----
 END OF REPORT
