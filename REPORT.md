@@ -69,7 +69,7 @@ One challenge faced was enabling https in Flask, as we needed a certification fi
 
 For the client we used a library that we weren't familiar but quickly got, `PyInquirer` library, this allows to build easy interactive command line interfaces. For the client to connect to the API itself we used the `requests` library.
 
-For the database using Postgres was quite the challenge since we had to configure a lot of files to make the ips of every VM work, but after this was all done everything worked quite smoothly.
+For the database using PostgreSQL was quite the challenge since we had to configure a lot of files to make the ips of every VM work, but after this was all done everything worked quite smoothly.
 
 
 

@@ -185,7 +185,7 @@ iface eth0 inet static
         gateway 192.168.0.10 
 ```
 
-To Setup the rest of the database VM follow the steps in the guide `Database_Setup.md`.
+To Setup the rest of the database VM follow the steps in the guide [Database_Setup.md](Database_Setup.md).
 
 To test, only run this after all VMs have been configured and make sure you run this before you run the application:
 
@@ -198,7 +198,7 @@ The expected results are a populated database.
 
 If you want to access the database you can run:
 ```sh
-$ sudo -u postgres psql 
+$ sudo -u postgres psql -d bombappetit
 ```
 And inside postgres to see for example all users you can run the following query:
 ```sh
@@ -304,7 +304,7 @@ $ sudo sysctl net.ipv4.ip_forward=1
 ```
 
 
-Open sysctl.conf with a text editor
+You will have to open sysctl.conf with a text editor to make the changes permanent
 ```sh
 $ sudo nano /etc/sysctl.conf
 ```
