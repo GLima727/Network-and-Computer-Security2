@@ -62,7 +62,7 @@ The Signature is created by the restaurant Private Key to prove it's integrity.
 
 #### 2.1.2. Implementation
 
-We used the `cryptography` library in python to make the algorithms that encrypt, decrypt and verify the documents. These files lie in src/security_library/algos.py. Since the code provided by the teachers of the class was written in Java we couldn't base our work on what we had done in the practical lectures, however, python was not very hard to deal with.
+We used the `cryptography` library in python to make the algorithms that encrypt, decrypt and verify the documents. These files lie in src/security_library. Since the code provided by the teachers of the class was written in Java we couldn't base our work on what we had done in the practical lectures, however, python was not very hard to deal with.
 
 For the API we used Flask with SQLAlchemy to connect to the PostgreSQL Database we used. We used this libraries and frameworks because we were confortable with them.
 One challenge faced was enabling https in Flask, as we needed a certification file and a key file. 
