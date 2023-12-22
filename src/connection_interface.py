@@ -5,7 +5,7 @@ from requests.packages.urllib3.exceptions import InsecureRequestWarning
 # Suppress only the InsecureRequestWarning
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
-link = "https://192.168.2.10:8000"
+link = "https://192.168.2.10:443"
 
 s = requests.Session()
 s.cert = ('ssl/user.crt', 'ssl/user.key')

@@ -348,42 +348,42 @@ $ python3 init_db.py
 After this is done make sure you start the flask app in the API VM:
 ```sh
 $ cd src
-$ flask run -h 192.168.2.10 -p 8000 --cert=ssl/server.crt --key=ssl/server.key
+$ flask run -h 192.168.2.10 -p 443 --cert=ssl/server.crt --key=ssl/server.key
 ```
 
-![Alt text](image.png)
+![Alt text](img/image.png)
 
 Now please run the client in the Client VM:
 ```sh
 $ cd src
 $ python3 cli.py
 ```
-![Alt text](image-1.png)
+![Alt text](img/image-1.png)
 
 After logging in the User is able to View all Restaurants, review them, view the reviews on each Restaurant.
-![Alt text](image-4.png)
-![Alt text](image-2.png)
+![Alt text](img/image-4.png)
+![Alt text](img/image-2.png)
 
 The User is also able to view the vouchers, use them or transfer them to another User.
 
-![Alt text](image-3.png)
-![Alt text](image-5.png)
+![Alt text](img/image-3.png)
+![Alt text](img/image-5.png)
 
 If the User1 wishes to transfer one of its vouchers to User2 the following will happen. After this User1 loses the voucher it transfers and User2 obtains it.
-![Alt text](image-6.png)
+![Alt text](img/image-6.png)
 
 
 All data is encrypted when communicating between VMs.
 In the following image, the FW&GW VM is running wireshark after a User has just logged in.
-![Alt text](image-7.png)
+![Alt text](img/image-7.png)
 As we can see the data is sent through secure channels.
 
 We tested running wireshark on the API VM to verify the difference between using https on flask and running http.
 
 When using https this is what happens when a User logs in:
-![Alt text](image-8.png)
+![Alt text](img/image-8.png)
 As we can see the data is secure and encrypted. Now let's check with http:
-![Alt text](image-10.png)
+![Alt text](img/image-10.png)
 Now we get to see the exact username, password and timestamp of the User.
 
 This concludes the demonstration.
