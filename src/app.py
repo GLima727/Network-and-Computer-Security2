@@ -16,5 +16,5 @@ app.secret_key = 'your_secret_key_here' #TODO-GERAR ISTO PARA SER RANDOM EM TODA
 if __name__ == "__main__":
 
 
-    # flask run -h 192.168.0.10 -p 8000 --cert=ssl/server.crt --key=ssl/server.key
+    # flask run -h 192.168.2.10 -p 443 --cert=ssl/server.crt --key=ssl/server.key
     app.run(ssl_context=('ssl/server.crt', 'ssl/server.key'))
