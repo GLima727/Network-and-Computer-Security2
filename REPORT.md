@@ -62,6 +62,15 @@ The Signature is created by the restaurant Private Key to prove it's integrity.
 }
 ```
 
+Our cryptographic library consists of 3 main functionalitys: `protect`, `check` and `unprotect`.
+
+`protect` as the name says, protects a JSON document by encrypting and adding a digital signature. This digital signature is signed with the restaurant's private key to ensure the integrity of the document. We opted for this considering every restaurant already had a private key, and also a public key that all Users have access to. Because each voucher is suposed to be confidential and available only to the User it belongs to, we need to use this feature.
+
+`check` checks for the integrity and authenticity of the signature in a protected JSON document. This is used everytime a User read a voucher.
+
+`unprotect` removes any protection from a JSON document by decrypting and removing security details.
+
+One of the hardships faced when doing these functionalitys was working with the file paths to the json files. We later altered this implementation and only read the json file once, and then worked with the json object obtained by this, improving the efficiency and overall readability of the code.
 #### 2.1.2. Implementation
 
 We used the `cryptography` library in python to make the algorithms that encrypt, decrypt and verify the documents. These files lie in src/security_library. Since the code provided by the teachers of the class was written in Java we couldn't base our work on what we had done in the practical lectures, however, python was not very hard to deal with.
